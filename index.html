@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ELVORN — Sablon Kaos & Apparel | Custom Order & Booking System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0B0D0C',
+                            surface: '#131615',
+                            card: '#161A18',
+                            elevated: '#1C201E',
+                            border: '#242927',
+                            borderLight: '#2F3633',
+                            text: '#F5F7F6',
+                            muted: '#8E9491',
+                            dim: '#5C6360',
+                        },
+                        emeraldStudio: {
+                            DEFAULT: '#229A65',
+                            bright: '#29B373',
+                            soft: 'rgba(34, 154, 101, 0.16)',
+                            border: 'rgba(41, 179, 115, 0.35)',
+                        },
+                        coralStudio: {
+                            DEFAULT: '#C75D5D',
+                            soft: 'rgba(199, 93, 93, 0.18)',
+                            border: 'rgba(199, 93, 93, 0.4)',
+                        },
+                        amberStudio: {
+                            DEFAULT: '#D4A857',
+                            soft: 'rgba(212, 168, 87, 0.2)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0B0D0C;
+            color: #F5F7F6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0B0D0C;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #242927;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #363D3A;
+        }
+
+        /* Glowing active node */
+        .node-glow {
+            box-shadow: 0 0 18px rgba(245, 247, 246, 0.75), 0 0 36px rgba(245, 247, 246, 0.3);
+        }
+
+        /* Receipt top notch styling */
+        .receipt-header {
+            background: linear-gradient(135deg, #272B29 0%, #1B1F1D 100%);
+            position: relative;
+        }
+
+        .receipt-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 0;
+            width: 45%;
+            height: 12px;
+            background: #131615;
+            clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        /* Subtle radial studio backlight */
+        .studio-rack-bg {
+            background: radial-gradient(circle at 50% 45%, #262A29 0%, #121413 68%, #0B0D0C 100%);
+        }
+
+        /* Custom select arrow */
+        select.studio-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E9491' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#229A65] selection:text-white">
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- MAIN APP ROOT -->
+    <div id="app" class="flex-1 flex flex-col"></div>
+
+    <!-- FLOATING ROLE & VIEW QUICK SWITCHER (BOTTOM RIGHT) -->
+    <div
+        class="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 bg-[#161A18]/95 backdrop-blur-md border border-[#2F3633] p-1.5 rounded-full shadow-2xl">
+        <span class="text-[11px] font-medium text-[#8E9491] pl-2.5 pr-1 hidden sm:inline">Mode Demo:</span>
+        <button onclick="switchRole('customer', 'landing')" id="btn-role-customer"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 bg-[#F5F7F6] text-[#0B0D0C]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+            </svg>
+            Pelanggan
+        </button>
+        <button onclick="switchRole('admin', 'verifikasi')" id="btn-role-admin"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 text-[#8E9491] hover:text-[#F5F7F6]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Admin Studio
+        </button>
+    </div>
+
+    <!-- MODAL CONTAINER -->
+    <div id="modal-root"></div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE MANAGEMENT & INITIAL DATA (SINKRON PELANGGAN & ADMIN)
+        // =========================================================================
+        const state = {
+            role: 'customer', // 'customer' | 'admin'
+            customerPage: 'landing', // 'landing' | 'booking' | 'confirmation' | 'dashboard' | 'auth'
+            adminPage: 'verifikasi', // 'verifikasi' | 'kalender' | 'produksi' | 'portofolio'
+            isLoggedIn: false,
+            currentUser: {
+                name: 'Andi',
+                fullName: 'Andi Pratama',
+                wa: '0812-9988-7766',
+                email: 'andi@komunitas.id'
+            },
+            // Pricing & Catalog Config (Synced between Admin & Customer)
+            pricing: {
+                materials: [
+                    { id: 'combed30s', name: 'Cotton Combed 30s', price: 55000 },
+                    { id: 'combed24s', name: 'Cotton Combed 24s', price: 60000 }
+                ],
+                prints: [
+                    { id: 'dtf', name: 'Sablon DTF', label: 'Plastisol / DTF', price: 10000 },
+                    { id: 'plastisol', name: 'Sablon Plastisol', label: 'Sablon Plastisol', price: 15000 }
+                ],
+                dpPercent: 50
+            },
+            // Daily Quota & Calendar November 2026 (1 = Sunday in Nov 2026)
+            dailyQuotaLimit: 100,
+            quotaLockedToggle: true,
+            calendarNov2026: {
+                1: { booked: 80, status: 'available' },
+                2: { booked: 80, status: 'available' },
+                3: { booked: 80, status: 'available' },
+                4: { booked: 80, status: 'available' },
+                5: { booked: 80, status: 'available' },
+                6: { booked: 80, status: 'available' },
+                7: { booked: 80, status: 'available' },
+                8: { booked: 80, status: 'available' },
+                9: { booked: 100, status: 'full' },
+                10: { booked: 80, status: 'available' },
+                11: { booked: 100, status: 'full' },
+                12: { booked: 100, status: 'full' },
+                13: { booked: 80, status: 'available' },
+                14: { booked: 80, status: 'available' },
+                15: { booked: 100, status: 'full' },
+                16: { booked: 100, status: 'full' },
+                17: { booked: 100, status: 'full' },
+                18: { booked: 100, status: 'full' },
+                19: { booked: 100, status: 'full' },
+                20: { booked: 80, status: 'available' },
+                21: { booked: 80, status: 'available' },
+                22: { booked: 100, status: 'full' },
+                23: { booked: 100, status: 'full' },
+                24: { booked: 100, status: 'full' },
+                25: { booked: 100, status: 'full' },
+                26: { booked: 80, status: 'available' },
+                27: { booked: 80, status: 'available' },
+                28: { booked: 80, status: 'available' },
+                29: { booked: 100, status: 'full' },
+                30: { booked: 100, status: 'full' }
+            },
+            // Landing page full dates matching reference image 9
+            landingFullDates: [11, 12, 18, 19, 25, 26],
+
+            // Calculator & Booking Form State
+            calcMaterialId: 'combed30s',
+            calcPrintId: 'dtf',
+            calcQty: 24,
+
+            booking: {
+                selectedDay: 28,
+                materialId: 'combed30s',
+                printId: 'dtf',
+                sizes: { S: 2, M: 10, L: 8, XL: 4 },
+                designFileName: '',
+                isSample: false,
+                profitMaximizer: false,
+                lastCreatedInvoice: 'ELV-20261123'
+            },
+
+            // Orders Database (Shared between Customer & Admin)
+            orders: [
+                {
+                    id: 'ELV-20261123',
+                    customer: 'Andi',
+                    phone: '6281234567890',
+                    material: 'Cotton Combed 30s',
+                    print: 'Sablon DTF',
+                    qty: 24,
+                    sizes: { S: 2, M: 10, L: 8, XL: 4 },
+                    schedule: '28 Nov 2026',
+                    total: 1560000,
+                    dp: 780000,
+                    isSample: false,
+                    profitMaximizer: false,
+                    status: 'Produksi', // 'Menunggu DP' | 'Produksi' | 'Selesai'
+                    stage: 'Sablon', // 'Antrean' | 'Setting Film' | 'Sablon' | 'Finishing' | 'Lunas & Selesai'
+                    portfolioId: 4,
+                    createdAt: '23 Nov 2026'
+                },
+                {
+                    id: 'ELV-20261125',
+                    customer: 'Rizky Ramadhan',
+                    phone: '6285711223344',
+                    material: 'Cotton Combed 30s',
+                    print: 'Sablon DTF',
+                    qty: 24,
+                    sizes: { S: 4, M: 8, L: 8, XL: 4 },
+                    schedule: '29 Nov 2026',
+                    total: 1560000,
+                    dp: 780000,
+                    isSample: false,
+                    profitMaximizer: false,
+                    status: 'Menunggu DP',
+                    stage: 'Antrean',
+                    portfolioId: 1,
+                    createdAt: '25 Nov 2026'
+                },
+                {
+                    id: 'ELV-20261120',
+                    customer: 'Nadia Putri',
+                    phone: '6281398765432',
+                    material: 'Cotton Combed 24s',
+                    print: 'Sablon Plastisol',
+                    qty: 30,
+                    sizes: { S: 5, M: 10, L: 10, XL: 5 },
+                    schedule: '30 Nov 2026',
+                    total: 2250000,
+                    dp: 1125000,
+                    isSample: false,
+                    profitMaximizer: false,
+                    status: 'Menunggu DP',
+                    stage: 'Antrean',
+                    portfolioId: 2,
+                    createdAt: '24 Nov 2026'
+                },
+                {
+                    id: 'ELV-00197',
+                    customer: 'Dimas Saputra',
+                    phone: '6282144556677',
+                    material: 'Cotton Combed 30s',
+                    print: 'Sablon DTF',
+                    qty: 24,
+                    sizes: { S: 2, M: 10, L: 8, XL: 4 },
+                    schedule: '28 Nov 2026',
+                    total: 1560000,
+                    dp: 780000,
+                    isSample: false,
+                    profitMaximizer: false,
+                    status: 'Produksi',
+                    stage: 'Finishing',
+                    portfolioId: 3,
+                    createdAt: '21 Nov 2026'
+                },
+                {
+                    id: 'ELV-20261110',
+                    customer: 'Andi',
+                    phone: '6281234567890',
+                    material: 'Cotton Combed 30s',
+                    print: 'Sablon DTF',
+                    qty: 12,
+                    sizes: { S: 2, M: 4, L: 4, XL: 2 },
+                    schedule: '28 Nov 2026',
+                    total: 780000,
+                    dp: 390000,
+                    isSample: false,
+                    profitMaximizer: false,
+                    status: 'Selesai',
+                    stage: 'Lunas & Selesai',
+                    portfolioId: 5,
+                    createdAt: '10 Nov 2026'
+                }
+            ],
+
+            // Portfolio Items (Synced between Landing Page & Admin Portofolio)
+            portfolios: [
+                { id: 1, title: 'Kaos Komunitas', tech: 'DTF', label: 'Kaos Komunitas • DTF', shirtColor: '#111312', designType: 'elvorn-wordmark' },
+                { id: 2, title: 'Event Apparel', tech: 'Plastisol', label: 'Event Apparel • Plastisol', shirtColor: '#1E3F2E', designType: 'custom-tropical' },
+                { id: 3, title: 'Streetwear', tech: 'DTF Print', label: 'Streetwear • DTF Print', shirtColor: '#19294B', designType: 'wave-graphic' },
+                { id: 4, title: 'Streetwear', tech: 'DTF Print', label: 'Streetwear • DTF Print', shirtColor: '#121413', designType: 'chest-badge' },
+                { id: 5, title: 'Kaos shirt', tech: 'DTF', label: 'Kaos shirt • DTF', shirtColor: '#1B2A4A', designType: 'mountain-art' },
+                { id: 6, title: 'Streetwear', tech: 'DTF', label: 'Streetwear • DTF', shirtColor: '#121413', designType: 'streetwear-bold' }
+            ],
+
+            // Active Modals
+            modal: null, // { type: 'verify-dp' | 'settle-order' | 'add-portfolio' | 'view-portfolio' | 'lead-magnet', data: any }
+            authTab: 'register' // 'login' | 'register'
+        };
+
+        // =========================================================================
+        // 2. HELPER UTILITIES & CUSTOM SVG GRAPHICS
+        // =========================================================================
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderClass = type === 'error' ? 'border-[#C75D5D]/60 bg-[#1B1313]' : 'border-[#29B373]/50 bg-[#131916]';
+            const iconColor = type === 'error' ? '#C75D5D' : '#29B373';
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border ${borderClass} text-[#F5F7F6] text-xs font-medium shadow-2xl fade-in`;
+            toast.innerHTML = `
+                <svg class="w-4 h-4 shrink-0" style="color:${iconColor}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    ${type === 'error'
+                    ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+                    : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'}
+                </svg>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-4px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
+        // Custom ELVORN Monogram Swoosh Logo SVG
+        function renderElvornLogo(sizeClass = 'h-8') {
+            return `
+                <div class="flex items-center gap-2.5 select-none">
+                    <svg class="${sizeClass} w-auto" viewBox="0 0 88 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="44" cy="22" rx="39" ry="12" transform="rotate(-18 44 22)" stroke="#F5F7F6" stroke-width="2.2"/>
+                        <path d="M24 27L34 12H56L52 17H38L35.5 21H48L45 25.5H32.5L29.5 30H47L44 35H20L24 27Z" fill="#F5F7F6"/>
+                        <path d="M53 14L65 14L51 33H44L53 14Z" fill="#F5F7F6"/>
+                    </svg>
+                    <span class="font-display font-semibold tracking-[0.14em] text-[#F5F7F6] text-lg">ELVORN</span>
+                </div>
+            `;
+        }
+
+        // High-resolution Studio T-Shirt Mockup SVG (for portfolio & thumbnails)
+        function renderTshirtMockupSVG(item, compact = false) {
+            const shirtColor = item?.shirtColor || '#121413';
+            const designType = item?.designType || 'elvorn-wordmark';
+
+            let printArtwork = '';
+            if (designType === 'elvorn-wordmark') {
+                printArtwork = `
+                    <text x="100" y="96" text-anchor="middle" fill="#F5F7F6" font-family="Inter, sans-serif" font-weight="600" font-size="11" letter-spacing="2">ELVORN</text>
+                `;
+            } else if (designType === 'custom-tropical') {
+                printArtwork = `
+                    <text x="100" y="84" text-anchor="middle" fill="#E89A3C" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11" letter-spacing="0.8">CUSTOM</text>
+                    <circle cx="100" cy="103" r="14" fill="#F4C97A" opacity="0.9"/>
+                    <path d="M84 114 Q100 100 116 114 Z" fill="#1F6F54"/>
+                    <path d="M95 112 L92 94 M92 94 L85 97 M92 94 L98 91 M92 94 L87 90" stroke="#10251C" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M106 112 L109 96 M109 96 L115 99 M109 96 L104 93" stroke="#10251C" stroke-width="1.8" stroke-linecap="round"/>
+                    <rect x="82" y="116" width="36" height="3" rx="1.5" fill="#E89A3C" opacity="0.85"/>
+                `;
+            } else if (designType === 'wave-graphic') {
+                printArtwork = `
+                    <text x="100" y="83" text-anchor="middle" fill="#93C5FD" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="10.5" letter-spacing="0.6">WAVE CLUB</text>
+                    <path d="M80 114 C82 95, 102 88, 114 98 C105 97, 99 103, 104 110 C110 108, 116 110, 119 115 L80 115 Z" fill="#38BDF8"/>
+                    <path d="M84 114 C89 103, 101 102, 107 114 Z" fill="#F59E0B" opacity="0.9"/>
+                    <circle cx="113" cy="92" r="2.2" fill="#F8FAFC"/>
+                `;
+            } else if (designType === 'chest-badge') {
+                printArtwork = `
+                    <circle cx="115" cy="91" r="8.5" fill="#262A29" stroke="#F59E0B" stroke-width="1.2"/>
+                    <path d="M110 94 L115 86 L120 94 Z" fill="#38BDF8"/>
+                    <circle cx="117" cy="88" r="1.8" fill="#F97316"/>
+                `;
+            } else if (designType === 'mountain-art') {
+                printArtwork = `
+                    <polygon points="100,82 121,116 79,116" fill="#F97316" opacity="0.92"/>
+                    <polygon points="94,91 114,116 80,116" fill="#FDE047" opacity="0.9"/>
+                    <path d="M82 116 Q100 106 118 116 Z" fill="#1E293B"/>
+                `;
+            } else {
+                printArtwork = `
+                    <text x="100" y="86" text-anchor="middle" fill="#D97706" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="10" letter-spacing="0.8">STREETWEAR</text>
+                    <path d="M86 114 L94 94 L102 106 L108 96 L115 114 Z" fill="#94A3B8"/>
+                    <circle cx="100" cy="91" r="2.5" fill="#F59E0B"/>
+                `;
+            }
+
+            return `
+                <div class="w-full h-full bg-[#ECEFED] flex items-center justify-center overflow-hidden relative select-none">
+                    <svg class="${compact ? 'w-20 h-20' : 'w-full h-full p-3'}" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <filter id="shirtShadow-${item?.id || 0}" x="-10%" y="-10%" width="120%" height="125%">
+                                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.22"/>
+                            </filter>
+                        </defs>
+                        <path d="M68 34 C76 41, 124 41, 132 34 L168 54 L154 84 L136 74 L136 168 L64 168 L64 74 L46 84 L32 54 L68 34 Z"
+                              fill="${shirtColor}" filter="url(#shirtShadow-${item?.id || 0})"/>
+                        <path d="M72 35 C81 46, 119 46, 128 35 C121 41, 79 41, 72 35 Z" fill="#090A0A" opacity="0.65"/>
+                        <path d="M70 35 C80 48, 120 48, 130 35" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" fill="none"/>
+                        <path d="M68 76 Q73 115 69 162" stroke="rgba(255,255,255,0.05)" stroke-width="2" fill="none"/>
+                        <path d="M132 76 Q127 115 131 162" stroke="rgba(255,255,255,0.05)" stroke-width="2" fill="none"/>
+                        ${printArtwork}
+                    </svg>
+                </div>
+            `;
+        }
+
+        // Studio Rack Hero Graphic (halamanLandingPage.jpg & halamanDaftar.jpg)
+        function renderStudioRackHero(showQuote = false) {
+            return `
+                <div class="w-full h-full studio-rack-bg rounded-2xl border border-[#242927] overflow-hidden relative flex flex-col items-center justify-between p-6 select-none">
+                    <div class="w-full flex-1 flex items-center justify-center relative min-h-[240px]">
+                        <svg class="w-full max-w-[440px] h-auto" viewBox="0 0 460 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="chromePipe" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#6B7280"/>
+                                    <stop offset="35%" stop-color="#E5E7EB"/>
+                                    <stop offset="65%" stop-color="#9CA3AF"/>
+                                    <stop offset="100%" stop-color="#4B5563"/>
+                                </linearGradient>
+                                <filter id="heroShirtDrop" x="-10%" y="-10%" width="120%" height="125%">
+                                    <feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000000" flood-opacity="0.7"/>
+                                </filter>
+                            </defs>
+
+                            <rect x="86" y="18" width="7" height="255" rx="3" fill="url(#chromePipe)"/>
+                            <rect x="367" y="18" width="7" height="255" rx="3" fill="url(#chromePipe)"/>
+                            <rect x="108" y="34" width="5" height="225" rx="2" fill="url(#chromePipe)" opacity="0.65"/>
+                            <rect x="347" y="34" width="5" height="225" rx="2" fill="url(#chromePipe)" opacity="0.65"/>
+
+                            <rect x="78" y="22" width="304" height="7" rx="3.5" fill="url(#chromePipe)"/>
+                            <rect x="102" y="36" width="256" height="5" rx="2.5" fill="url(#chromePipe)" opacity="0.7"/>
+
+                            <rect x="84" y="218" width="292" height="10" rx="2" fill="#9CA3AF"/>
+                            <rect x="92" y="228" width="276" height="7" rx="1.5" fill="#4B5563"/>
+
+                            <g transform="translate(105, 187)">
+                                <rect x="0" y="22" width="66" height="9" rx="2" fill="#181A19" stroke="#2D3230" stroke-width="0.8"/>
+                                <rect x="2" y="14" width="62" height="8" rx="2" fill="#1E3A2F" stroke="#2D4A3E" stroke-width="0.8"/>
+                                <rect x="1" y="6" width="64" height="8" rx="2" fill="#E5E7EB"/>
+                                <rect x="3" y="0" width="60" height="7" rx="2" fill="#141615"/>
+                                <text x="33" y="5" text-anchor="middle" fill="#F5F7F6" font-size="4.5" font-family="Inter, sans-serif" letter-spacing="0.8">ELVORN</text>
+                            </g>
+
+                            <g transform="translate(306, 184) rotate(12)">
+                                <rect x="0" y="0" width="28" height="22" rx="3" fill="#B89B72"/>
+                                <rect x="2" y="20" width="24" height="8" rx="1" fill="#374151"/>
+                            </g>
+
+                            <path d="M230 26 C230 33, 230 38, 230 43" stroke="#D1D5DB" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M196 56 L230 42 L264 56" stroke="#9CA3AF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <g filter="url(#heroShirtDrop)">
+                                <path d="M192 54 C205 64, 255 64, 268 54 L318 82 L298 124 L274 110 L274 244 L186 244 L186 110 L162 124 L142 82 L192 54 Z"
+                                      fill="#121413" stroke="#222624" stroke-width="1"/>
+                                <path d="M195 55 C208 69, 252 69, 265 55 C254 62, 206 62, 195 55 Z" fill="#080909"/>
+                                <path d="M193 55 C207 71, 253 71, 267 55" stroke="#2B302E" stroke-width="1.5" fill="none"/>
+                                <path d="M192 114 Q198 175 193 238" stroke="rgba(255,255,255,0.04)" stroke-width="3" fill="none"/>
+                                <path d="M268 114 Q262 175 267 238" stroke="rgba(255,255,255,0.04)" stroke-width="3" fill="none"/>
+                                <text x="230" y="128" text-anchor="middle" fill="#F5F7F6" font-family="Inter, sans-serif" font-weight="600" font-size="16" letter-spacing="2.4">ELVORN</text>
+                            </g>
+                        </svg>
+                    </div>
+                    ${showQuote ? `
+                        <p class="text-center text-sm sm:text-base text-[#A3A9A6] max-w-md leading-relaxed mt-2">
+                            “Proses pesannya cepat, bahannya juara, &amp; hasilnya sangat memuaskan.” — Rizky, Bandung
+                        </p>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 3. CALCULATIONS & DATA ACCESSORS
+        // =========================================================================
+        function getMaterialById(id) {
+            return state.pricing.materials.find(m => m.id === id) || state.pricing.materials[0];
+        }
+
+        function getPrintById(id) {
+            return state.pricing.prints.find(p => p.id === id) || state.pricing.prints[0];
+        }
+
+        function calculateOrderPrice(materialId, printId, qty) {
+            const mat = getMaterialById(materialId);
+            const prt = getPrintById(printId);
+            const unitPrice = mat.price + prt.price;
+            const total = unitPrice * qty;
+            const dp = Math.round(total * (state.pricing.dpPercent / 100));
+            return { unitPrice, total, dp };
+        }
+
+        function getBookingTotalQty() {
+            const s = state.booking.sizes;
+            return (Number(s.S) || 0) + (Number(s.M) || 0) + (Number(s.L) || 0) + (Number(s.XL) || 0);
+        }
+
+        function calculateBookingTotals() {
+            const totalQty = getBookingTotalQty();
+            const mat = getMaterialById(state.booking.materialId);
+            const prt = getPrintById(state.booking.printId);
+            const unitPrice = state.booking.isSample ? 65000 : (mat.price + prt.price);
+            const baseTotal = unitPrice * totalQty;
+            const addonTotal = state.booking.profitMaximizer ? 350000 : 0;
+            const total = baseTotal + addonTotal;
+            const dp = Math.round(total * (state.pricing.dpPercent / 100));
+            return { totalQty, unitPrice, baseTotal, addonTotal, total, dp };
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION & INTERACTION HANDLERS
+        // =========================================================================
+        function switchRole(role, targetPage) {
+            state.role = role;
+            if (role === 'customer' && targetPage) state.customerPage = targetPage;
+            if (role === 'admin' && targetPage) state.adminPage = targetPage;
+            updateRoleSwitcherUI();
+            render();
+        }
+
+        function navigateCustomer(page) {
+            state.role = 'customer';
+            state.customerPage = page;
+            updateRoleSwitcherUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function navigateAdmin(page) {
+            state.role = 'admin';
+            state.adminPage = page;
+            updateRoleSwitcherUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function updateRoleSwitcherUI() {
+            const btnCust = document.getElementById('btn-role-customer');
+            const btnAdmin = document.getElementById('btn-role-admin');
+            if (!btnCust || !btnAdmin) return;
+            if (state.role === 'customer') {
+                btnCust.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 bg-[#F5F7F6] text-[#0B0D0C]';
+                btnAdmin.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 text-[#8E9491] hover:text-[#F5F7F6]';
+            } else {
+                btnAdmin.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 bg-[#229A65] text-white';
+                btnCust.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 text-[#8E9491] hover:text-[#F5F7F6]';
+            }
+        }
+
+        function scrollToSection(sectionId) {
+            if (state.customerPage !== 'landing') {
+                state.customerPage = 'landing';
+                render();
+            }
+            setTimeout(() => {
+                const el = document.getElementById(sectionId);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+        }
+
+        // Landing Page Calculator Handlers
+        function updateLandingCalc(field, value) {
+            if (field === 'material') state.calcMaterialId = value;
+            if (field === 'print') state.calcPrintId = value;
+            if (field === 'qty') state.calcQty = Math.max(1, parseInt(value, 10) || 1);
+            render();
+        }
+
+        function proceedFromLandingCalc() {
+            state.booking.isSample = false;
+            state.booking.materialId = state.calcMaterialId;
+            state.booking.printId = state.calcPrintId;
+            if (state.calcQty === 24) {
+                state.booking.sizes = { S: 2, M: 10, L: 8, XL: 4 };
+            } else {
+                const q = state.calcQty;
+                const s = Math.floor(q * 0.1);
+                const m = Math.floor(q * 0.4);
+                const l = Math.floor(q * 0.35);
+                const xl = Math.max(0, q - s - m - l);
+                state.booking.sizes = { S: s, M: m, L: l, XL: xl };
+            }
+            navigateCustomer('booking');
+        }
+
+        // Value Ladder Handlers (Tripwire, Profit Maximizer, Lead Magnet)
+        function selectTripwireSample() {
+            state.booking.isSample = true;
+            state.booking.materialId = 'combed30s';
+            state.booking.printId = 'dtf';
+            state.booking.sizes = { S: 0, M: 1, L: 0, XL: 0 };
+            state.booking.profitMaximizer = false;
+            showToast('Paket Sample Satuan (1 Pcs - Rp 65.000) dipilih! Silakan tentukan jadwal.');
+            navigateCustomer('booking');
+        }
+
+        function activateProfitMaximizerFromLanding() {
+            state.booking.profitMaximizer = true;
+            state.booking.isSample = false;
+            if (getBookingTotalQty() <= 1) {
+                state.booking.sizes = { S: 2, M: 10, L: 8, XL: 4 };
+            }
+            showToast('Upgrade Express 3 Hari & Kemasan Premium (+Rp 350.000) diaktifkan!');
+            navigateCustomer('booking');
+        }
+
+        function setBookingOfferMode(isSampleMode) {
+            state.booking.isSample = isSampleMode;
+            if (isSampleMode) {
+                state.booking.materialId = 'combed30s';
+                state.booking.printId = 'dtf';
+                state.booking.sizes = { S: 0, M: 1, L: 0, XL: 0 };
+            } else if (getBookingTotalQty() <= 1) {
+                state.booking.sizes = { S: 2, M: 10, L: 8, XL: 4 };
+            }
+            render();
+        }
+
+        function toggleProfitMaximizer() {
+            state.booking.profitMaximizer = !state.booking.profitMaximizer;
+            render();
+        }
+
+        function submitLeadMagnetForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('lm-name')?.value.trim() || 'Pelanggan';
+            const wa = document.getElementById('lm-wa')?.value.trim() || '-';
+            const spec = document.getElementById('lm-spec')?.value || 'Cotton Combed 30s + DTF';
+            const notes = document.getElementById('lm-notes')?.value.trim() || '-';
+
+            const msg = `Halo Admin ELVORN, saya ingin klaim FREE Konsultasi Desain & Mockup Digital:\n\nNama: ${name}\nNo. WhatsApp: ${wa}\nPreferensi Bahan/Sablon: ${spec}\nCatatan Desain: ${notes}`;
+            const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(msg)}`;
+            closeModal();
+            showToast('Permintaan FREE Konsultasi & Mockup Digital siap dikirim ke WhatsApp!');
+            window.open(waUrl, '_blank', 'noopener');
+        }
+
+        // Booking Form Handlers
+        function selectBookingDate(day) {
+            const slot = state.calendarNov2026[day];
+            if (!slot || slot.status === 'full') {
+                showToast(`Tanggal ${day} Nov 2026 sudah penuh (100/100 pcs). Pilih tanggal hijau.`, 'error');
+                return;
+            }
+            state.booking.selectedDay = day;
+            render();
+        }
+
+        function updateBookingField(field, value) {
+            if (field === 'material') state.booking.materialId = value;
+            if (field === 'print') state.booking.printId = value;
+            render();
+        }
+
+        function updateBookingSize(sizeKey, deltaOrValue, isDirect = false) {
+            if (isDirect) {
+                state.booking.sizes[sizeKey] = Math.max(0, parseInt(deltaOrValue, 10) || 0);
+            } else {
+                state.booking.sizes[sizeKey] = Math.max(0, (state.booking.sizes[sizeKey] || 0) + deltaOrValue);
+            }
+            render();
+        }
+
+        function handleDesignFileUpload(input) {
+            if (input.files && input.files[0]) {
+                state.booking.designFileName = input.files[0].name;
+                showToast(`File desain "${input.files[0].name}" berhasil dilampirkan!`);
+                render();
+            }
+        }
+
+        function simulateDesignDrop() {
+            state.booking.designFileName = 'Desain_Kaos_Komunitas_Final.cdr';
+            showToast('File "Desain_Kaos_Komunitas_Final.cdr" berhasil diunggah!');
+            render();
+        }
+
+        function confirmBookingAndCreateOrder() {
+            const { totalQty, total, dp } = calculateBookingTotals();
+            if (totalQty <= 0) {
+                showToast('Masukkan minimal 1 pcs pada ukuran kaos.', 'error');
+                return;
+            }
+            const mat = getMaterialById(state.booking.materialId);
+            const prt = getPrintById(state.booking.printId);
+            const scheduleStr = `${state.booking.selectedDay} Nov 2026`;
+
+            const isDefaultDemo = !state.booking.isSample && !state.booking.profitMaximizer && state.booking.selectedDay === 28 && totalQty === 24 && mat.id === 'combed30s' && prt.id === 'dtf';
+            const newInvId = isDefaultDemo ? 'ELV-20261123' : `ELV-202611${Math.floor(26 + Math.random() * 70)}`;
+
+            const customerName = state.isLoggedIn ? state.currentUser.name : 'Andi';
+
+            const existingIdx = state.orders.findIndex(o => o.id === newInvId);
+            const orderPayload = {
+                id: newInvId,
+                customer: customerName,
+                phone: '6281234567890',
+                material: state.booking.isSample ? 'Paket Sample 1 Pcs (Combed 30s)' : mat.name,
+                print: state.booking.isSample ? 'DTF A4' : prt.name,
+                qty: totalQty,
+                sizes: { ...state.booking.sizes },
+                schedule: scheduleStr,
+                total,
+                dp,
+                isSample: state.booking.isSample,
+                profitMaximizer: state.booking.profitMaximizer,
+                status: 'Menunggu DP',
+                stage: 'Antrean',
+                portfolioId: 4,
+                createdAt: '25 Nov 2026'
+            };
+
+            if (existingIdx >= 0 && !isDefaultDemo) {
+                state.orders[existingIdx] = orderPayload;
+            } else if (!isDefaultDemo) {
+                state.orders.unshift(orderPayload);
+            }
+
+            state.booking.lastCreatedInvoice = newInvId;
+            state.isLoggedIn = true;
+            showToast(`Invoice ${newInvId} berhasil dibuat! Silakan konfirmasi via WhatsApp.`);
+            navigateCustomer('confirmation');
+        }
+
+        function openWhatsAppOrderById(orderId) {
+            const orderObj = state.orders.find(o => o.id === orderId) || state.orders[0];
+            openWhatsAppOrder(orderObj);
+        }
+
+        function openWhatsAppOrder(orderObj) {
+            const extraLines = [];
+            if (orderObj.isSample) extraLines.push('| Paket: Sample Satuan 1 Pcs (DTF A4)');
+            if (orderObj.profitMaximizer) extraLines.push('| Add-on: + Upgrade Express 3 Hari & Kemasan Premium (+Rp 350.000)');
+            const extraText = extraLines.length ? `\n${extraLines.join('\n')}` : '';
+
+            const msg = `Halo Admin ELVORN, saya ingin konfirmasi pesanan:\n\nNo. Invoice: ${orderObj.id}\n| Jadwal: ${orderObj.schedule}${extraText}\n| Total: ${formatRupiah(orderObj.total)}\n| DP (${state.pricing.dpPercent}%): ${formatRupiah(orderObj.dp)}`;
+            const encoded = encodeURIComponent(msg);
+            const waUrl = `https://wa.me/6281234567890?text=${encoded}`;
+            showToast('Membuka WhatsApp Admin dengan format pesan otomatis...');
+            window.open(waUrl, '_blank', 'noopener');
+        }
+
+        // Auth Handlers
+        function setAuthTab(tab) {
+            state.authTab = tab;
+            render();
+        }
+
+        function submitAuthForm(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('auth-name');
+            const waInput = document.getElementById('auth-wa');
+            const emailInput = document.getElementById('auth-email');
+            if (nameInput && nameInput.value.trim()) {
+                state.currentUser.fullName = nameInput.value.trim();
+                state.currentUser.name = nameInput.value.trim().split(' ')[0];
+            }
+            if (waInput && waInput.value.trim()) state.currentUser.wa = waInput.value.trim();
+            if (emailInput && emailInput.value.trim()) state.currentUser.email = emailInput.value.trim();
+
+            state.isLoggedIn = true;
+            showToast(`Selamat datang, ${state.currentUser.name}! Akun aktif.`);
+            navigateCustomer('booking');
+        }
+
+        function logoutCustomer() {
+            state.isLoggedIn = false;
+            showToast('Anda telah keluar dari akun.');
+            navigateCustomer('landing');
+        }
+
+        // Admin Modal & Action Handlers
+        function openModal(type, data = null) {
+            state.modal = { type, data };
+            renderModal();
+        }
+
+        function openVerifyDpModalById(orderId) {
+            const order = state.orders.find(o => o.id === orderId) || state.orders[0];
+            openModal('verify-dp', order);
+        }
+
+        function openViewPortfolioModalById(portId) {
+            const item = state.portfolios.find(p => p.id === portId) || state.portfolios[0];
+            openModal('view-portfolio', item);
+        }
+
+        function closeModal() {
+            state.modal = null;
+            renderModal();
+        }
+
+        function confirmVerifyDP(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (order) {
+                const dpInput = document.getElementById('modal-dp-amount');
+                if (dpInput) {
+                    const parsed = parseInt(dpInput.value.replace(/\D/g, ''), 10);
+                    if (!isNaN(parsed) && parsed > 0) order.dp = parsed;
+                }
+                order.status = 'Produksi';
+                order.stage = 'Antrean';
+                showToast(`DP untuk ${order.id} terverifikasi! Kuota kalender dikunci.`);
+            }
+            closeModal();
+            render();
+        }
+
+        function selectProductionStage(orderId, stageName) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.stage = stageName;
+            render();
+        }
+
+        function handleUpdateStageButton(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            if (order.stage === 'Lunas & Selesai') {
+                openModal('settle-order', order);
+            } else {
+                order.status = 'Produksi';
+                showToast(`Tahap produksi ${order.id} diperbarui ke "${order.stage}".`);
+                render();
+            }
+        }
+
+        function confirmOrderSettlement(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'Selesai';
+                order.stage = 'Lunas & Selesai';
+                showToast(`Pelunasan ${order.id} dikonfirmasi! Pesanan selesai.`);
+            }
+            closeModal();
+            render();
+        }
+
+        function toggleCalendarSlot(day) {
+            const slot = state.calendarNov2026[day];
+            if (!slot) return;
+            if (slot.status === 'available') {
+                slot.status = 'full';
+                slot.booked = state.dailyQuotaLimit;
+            } else {
+                slot.status = 'available';
+                slot.booked = Math.min(80, state.dailyQuotaLimit);
+            }
+            render();
+        }
+
+        function adjustDailyQuotaLimit(delta) {
+            state.dailyQuotaLimit = Math.max(20, state.dailyQuotaLimit + delta);
+            Object.keys(state.calendarNov2026).forEach(d => {
+                if (state.calendarNov2026[d].status === 'full') {
+                    state.calendarNov2026[d].booked = state.dailyQuotaLimit;
+                }
+            });
+            render();
+        }
+
+        function saveCalendarQuota() {
+            showToast(`Batas kuota harian (${state.dailyQuotaLimit} Pcs/Hari) & jadwal kalender tersimpan.`);
+        }
+
+        function saveAdminPricingSettings() {
+            const c30 = parseInt(document.getElementById('price-combed30s')?.value.replace(/\D/g, ''), 10);
+            const c24 = parseInt(document.getElementById('price-combed24s')?.value.replace(/\D/g, ''), 10);
+            const dtf = parseInt(document.getElementById('price-dtf')?.value.replace(/\D/g, ''), 10);
+            const pls = parseInt(document.getElementById('price-plastisol')?.value.replace(/\D/g, ''), 10);
+            const dpPct = parseInt(document.getElementById('price-dp-percent')?.value.replace(/\D/g, ''), 10);
+
+            if (!isNaN(c30) && c30 > 0) state.pricing.materials[0].price = c30;
+            if (!isNaN(c24) && c24 > 0) state.pricing.materials[1].price = c24;
+            if (!isNaN(dtf) && dtf >= 0) state.pricing.prints[0].price = dtf;
+            if (!isNaN(pls) && pls >= 0) state.pricing.prints[1].price = pls;
+            if (!isNaN(dpPct) && dpPct > 0 && dpPct <= 100) state.pricing.dpPercent = dpPct;
+
+            showToast('Pengaturan harga bahan, sablon & DP berhasil diperbarui secara real-time!');
+            render();
+        }
+
+        function submitNewPortfolio(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-port-title').value.trim() || 'Custom Apparel';
+            const tech = document.getElementById('new-port-tech').value;
+            const shirtColor = document.getElementById('new-port-color').value;
+            const designType = document.getElementById('new-port-art').value;
+            const newId = Date.now();
+            state.portfolios.push({
+                id: newId,
+                title,
+                tech,
+                label: `${title} • ${tech}`,
+                shirtColor,
+                designType
+            });
+            closeModal();
+            showToast(`Item portofolio "${title} • ${tech}" berhasil ditambahkan!`);
+            render();
+        }
+
+        function deletePortfolio(id) {
+            if (state.portfolios.length <= 1) {
+                showToast('Minimal harus ada 1 item portofolio di galeri.', 'error');
+                return;
+            }
+            state.portfolios = state.portfolios.filter(p => p.id !== id);
+            showToast('Item portofolio dihapus dari galeri.');
+            render();
+        }
+
+        // =========================================================================
+        // 5. CUSTOMER VIEWS (5 SCREENS)
+        // =========================================================================
+        function renderCustomerNavbar() {
+            const rightAction = state.isLoggedIn
+                ? `
+                    <div class="relative flex items-center gap-2">
+                        <button onclick="navigateCustomer('dashboard')"
+                            class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-[#161A18] border border-[#2F3633] hover:border-[#46504C] text-sm font-medium text-[#F5F7F6] transition">
+                            <span class="w-5 h-5 rounded-full bg-[#3A403E] flex items-center justify-center text-[#D1D5DB]">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            </span>
+                            <span>${state.currentUser.name}</span>
+                            <svg class="w-3.5 h-3.5 text-[#8E9491]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <button onclick="logoutCustomer()" title="Keluar"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2F3633] hover:border-[#C75D5D]/60 bg-[#131615] hover:bg-[#1B1313] text-sm font-medium text-[#8E9491] hover:text-[#F5F7F6] transition">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                            <span class="hidden sm:inline">Keluar</span>
+                        </button>
+                    </div>
+                `
+                : `
+                    <button onclick="navigateCustomer('auth')"
+                        class="px-4 py-2 rounded-lg border border-[#2F3633] hover:border-[#F5F7F6]/60 bg-[#131615]/60 text-sm font-medium text-[#F5F7F6] transition">
+                        Login / Daftar
+                    </button>
+                `;
+
+            return `
+                <header class="w-full border-b border-[#1E2321] bg-[#0B0D0C]/90 backdrop-blur-md sticky top-0 z-30">
+                    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+                        <button onclick="navigateCustomer('landing')" class="focus:outline-none">
+                            ${renderElvornLogo('h-7')}
+                        </button>
+                        <nav class="flex items-center gap-5 sm:gap-8 text-sm">
+                            <button onclick="scrollToSection('section-portofolio')" class="text-[#8E9491] hover:text-[#F5F7F6] transition hidden md:inline">Portofolio</button>
+                            <button onclick="scrollToSection('section-jadwal')" class="text-[#8E9491] hover:text-[#F5F7F6] transition hidden md:inline">Cek Jadwal</button>
+                            <button onclick="scrollToSection('section-kalkulator')" class="text-[#8E9491] hover:text-[#F5F7F6] transition hidden md:inline">Kalkulator</button>
+                            <button onclick="scrollToSection('section-penawaran')" class="text-[#8E9491] hover:text-[#F5F7F6] transition hidden md:inline">Penawaran</button>
+                            ${rightAction}
+                        </nav>
+                    </div>
+                </header>
+            `;
+        }
+
+        // SCREEN 1: LANDING PAGE (halamanLandingPage.jpg)
+        function renderCustomerLanding() {
+            const { total, dp } = calculateOrderPrice(state.calcMaterialId, state.calcPrintId, state.calcQty);
+
+            const daysHeader = ['Lu', 'Du', 'Mo', 'Du', 'Do', 'So', 'So'];
+            let calendarCells = '';
+            for (let d = 1; d <= 30; d++) {
+                const isFull = state.landingFullDates.includes(d) || state.calendarNov2026[d]?.status === 'full';
+                const isCircleHighlight = [11, 12, 18, 25].includes(d);
+                calendarCells += `
+                    <button onclick="state.booking.selectedDay = ${isFull ? 28 : d}; navigateCustomer('booking')"
+                        title="${isFull ? 'Penuh' : 'Tersedia - Klik untuk Booking'}"
+                        class="flex flex-col items-center justify-center py-1.5 rounded-lg hover:bg-[#1C201E] transition relative group">
+                        <span class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-medium ${isCircleHighlight ? 'bg-[#262B29] text-[#A3A9A6]' : 'text-[#E2E6E4]'}">
+                            ${d}
+                        </span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isFull ? 'bg-[#C75D5D]' : 'bg-[#29B373]'}"></span>
+                    </button>
+                `;
+            }
+
+            return `
+                ${renderCustomerNavbar()}
+                <main class="max-w-[1280px] w-full mx-auto px-5 sm:px-8 py-8 sm:py-10 flex-1 fade-in">
+                    <!-- HERO SECTION -->
+                    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
+                        <div class="lg:col-span-6 space-y-5">
+                            <p class="text-sm sm:text-base font-medium text-[#8E9491]">Sablon Kaos &amp; Apparel</p>
+                            <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[46px] text-[#F5F7F6] leading-[1.15] tracking-tight">
+                                Bikin Kaos Komunitas &amp; Event Tanpa Ribet
+                            </h1>
+                            <p class="text-sm sm:text-base text-[#8E9491] max-w-lg leading-relaxed">
+                                Pesan sablon kaos berkualitas dengan sistem pre-order dan estimasi otomatis.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                                <button onclick="navigateCustomer('booking')"
+                                    class="px-6 py-3 rounded-lg bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-sm transition shadow-lg">
+                                    Pesan Sekarang
+                                </button>
+                                <button onclick="scrollToSection('section-jadwal')"
+                                    class="px-6 py-3 rounded-lg border border-[#38403D] hover:border-[#F5F7F6] text-[#F5F7F6] font-medium text-sm transition">
+                                    Cek Slot
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 h-[280px] sm:h-[310px]">
+                            ${renderStudioRackHero(false)}
+                        </div>
+                    </section>
+
+                    <!-- BOTTOM 3-COLUMN GRID -->
+                    <section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+                        <!-- COL 1: KALENDER PRODUKSI -->
+                        <div id="section-jadwal" class="lg:col-span-3 flex flex-col">
+                            <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-3.5">Kalender Produksi</h2>
+                            <div class="bg-[#131615] border border-[#242927] rounded-2xl p-4 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between px-2 pb-3">
+                                        <button class="text-[#8E9491] hover:text-[#F5F7F6] p-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+                                        <span class="text-sm font-semibold text-[#F5F7F6]">November 2026</span>
+                                        <button class="text-[#8E9491] hover:text-[#F5F7F6] p-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+                                    </div>
+                                    <div class="grid grid-cols-7 text-center text-[11px] text-[#8E9491] mb-1.5">
+                                        ${daysHeader.map(day => `<span>${day}</span>`).join('')}
+                                    </div>
+                                    <div class="grid grid-cols-7 gap-y-0.5 text-center">
+                                        <div></div><div></div>
+                                        ${calendarCells}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-5 pt-3 mt-2 border-t border-[#1E2321] text-xs text-[#D1D5DB]">
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#29B373]"></span> Tersedia</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C75D5D]"></span> Penuh</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COL 2: HASIL PRODUKSI -->
+                        <div id="section-portofolio" class="lg:col-span-6 flex flex-col lg:border-x lg:border-[#1E2321] lg:px-6">
+                            <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-3.5">Hasil Produksi</h2>
+                            <div class="grid grid-cols-3 gap-3.5 flex-1">
+                                ${state.portfolios.slice(0, 3).map(item => `
+                                    <div onclick="navigateCustomer('booking')" class="group cursor-pointer flex flex-col">
+                                        <div class="aspect-[4/5] rounded-xl overflow-hidden border border-[#242927] group-hover:border-[#29B373] transition">
+                                            ${renderTshirtMockupSVG(item)}
+                                        </div>
+                                        <span class="text-xs text-[#8E9491] group-hover:text-[#F5F7F6] mt-2 transition">${item.tech}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- COL 3: KALKULATOR ESTIMASI -->
+                        <div id="section-kalkulator" class="lg:col-span-3 flex flex-col">
+                            <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-3.5">Kalkulator Estimasi</h2>
+                            <div class="bg-[#131615] border border-[#242927] rounded-2xl p-4 flex-1 flex flex-col justify-between">
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="text-base font-semibold text-[#F5F7F6]">Estimasi Biaya</h3>
+                                        <span class="text-[11px] text-[#8E9491] bg-[#1C201E] px-2 py-0.5 rounded">${state.calcQty} Pcs</span>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs text-[#8E9491] mb-1">Bahan Kaos</label>
+                                        <select onchange="updateLandingCalc('material', this.value)"
+                                            class="studio-select w-full bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs text-[#F5F7F6] focus:outline-none">
+                                            ${state.pricing.materials.map(m => `
+                                                <option value="${m.id}" ${state.calcMaterialId === m.id ? 'selected' : ''}>${m.name}</option>
+                                            `).join('')}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs text-[#8E9491] mb-1">Jenis Sablon</label>
+                                        <select onchange="updateLandingCalc('print', this.value)"
+                                            class="studio-select w-full bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs text-[#F5F7F6] focus:outline-none">
+                                            ${state.pricing.prints.map(p => `
+                                                <option value="${p.id}" ${state.calcPrintId === p.id ? 'selected' : ''}>${p.name}</option>
+                                            `).join('')}
+                                        </select>
+                                    </div>
+
+                                    <div class="pt-1 space-y-1.5 border-t border-[#1E2321]">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="text-[#8E9491]">Total Harga:</span>
+                                            <span class="font-bold text-sm text-[#F5F7F6]">${formatRupiah(total)}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="text-[#8E9491]">Nominal DP:</span>
+                                            <span class="font-bold text-sm text-[#F5F7F6]">${formatRupiah(dp)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button onclick="proceedFromLandingCalc()"
+                                    class="mt-3 w-full py-2.5 px-3 rounded-lg bg-[#229A65] hover:bg-[#29B373] text-white font-semibold text-xs transition shadow-md">
+                                    Booking &amp; Lanjut ke WhatsApp
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VALUE LADDER SECTION: LAYANAN & PENAWARAN SPESIAL -->
+                    <section id="section-penawaran" class="mt-12 pt-10 border-t border-[#1E2321]">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                            <div>
+                                <h2 class="font-display font-semibold text-xl sm:text-2xl text-[#F5F7F6]">Layanan &amp; Penawaran Spesial</h2>
+                                <p class="text-xs sm:text-sm text-[#8E9491] mt-1">Mulai dari cetak sample satuan untuk uji kualitas, hingga jalur produksi prioritas.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- CARD 1: TRIPWIRE -->
+                            <div class="bg-[#131615] border border-[#242927] hover:border-[#D4A857]/50 rounded-2xl p-6 flex flex-col justify-between transition">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-[#D4A857]/15 text-[#D4A857] border border-[#D4A857]/35">
+                                            TRIPWIRE
+                                        </span>
+                                        <span class="font-display font-bold text-base text-[#F5F7F6]">Rp 65.000</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-display font-semibold text-lg text-[#F5F7F6] leading-snug">
+                                            Paket Sample Sablon Satuan (1 Pcs)
+                                        </h3>
+                                        <p class="text-xs sm:text-sm text-[#8E9491] leading-relaxed mt-2">
+                                            Cetak 1 kaos sample (Cotton Combed 30s + DTF A4) untuk uji kualitas bahan &amp; warna sebelum order massal.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="selectTripwireSample()"
+                                    class="mt-6 w-full py-2.5 px-4 rounded-xl bg-[#D4A857] hover:bg-[#E0B769] text-[#1A1408] font-semibold text-xs sm:text-sm transition shadow">
+                                    Pesan Sample 1 Pcs
+                                </button>
+                            </div>
+
+                            <!-- CARD 2: PROFIT MAXIMIZER -->
+                            <div class="bg-[#131615] border border-[#242927] hover:border-[#F5F7F6]/40 rounded-2xl p-6 flex flex-col justify-between transition">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-[#F5F7F6]/10 text-[#F5F7F6] border border-[#29B373]/40">
+                                            PROFIT MAXIMIZER
+                                        </span>
+                                        <span class="font-display font-bold text-base text-[#F5F7F6]">+Rp 350.000</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-display font-semibold text-lg text-[#F5F7F6] leading-snug">
+                                            Upgrade Express 3 Hari &amp; Kemasan Premium
+                                        </h3>
+                                        <p class="text-xs sm:text-sm text-[#8E9491] leading-relaxed mt-2">
+                                            Prioritas jalur produksi cepat (Express 3 hari) + kemasan ziplock eksklusif + stiker brand + free 2 pcs.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="activateProfitMaximizerFromLanding()"
+                                    class="mt-6 w-full py-2.5 px-4 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-xs sm:text-sm transition shadow">
+                                    Aktifkan di Form Booking
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            `;
+        }
+
+        // HORIZONTAL 3-STEP BOOKING STEPPER
+        function renderBookingStepper(activeStep) {
+            return `
+                <div class="max-w-[780px] mx-auto px-4 pt-7 pb-6">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <button onclick="navigateCustomer('booking')" class="flex items-center gap-2.5 font-medium ${activeStep === 1 ? 'text-[#F5F7F6]' : 'text-[#8E9491]'}">
+                            ${activeStep > 1
+                    ? `<span class="w-5 h-5 rounded-full bg-[#29B373]/25 text-[#29B373] flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>`
+                    : `<span class="w-3 h-3 rounded-full bg-[#F5F7F6] node-glow"></span>`
+                }
+                            <span>1. Pilih Jadwal</span>
+                        </button>
+
+                        <div class="flex-1 h-[1px] mx-3 ${activeStep > 1 ? 'bg-[#29B373]/60' : 'bg-[#2F3633]'}"></div>
+
+                        <button onclick="navigateCustomer('booking')" class="flex items-center gap-2.5 font-medium ${activeStep === 1 ? 'text-[#F5F7F6]' : 'text-[#8E9491]'}">
+                            ${activeStep > 2
+                    ? `<span class="w-5 h-5 rounded-full bg-[#29B373]/25 text-[#29B373] flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>`
+                    : `<span class="w-2.5 h-2.5 rounded-full bg-[#4B524F]"></span>`
+                }
+                            <span>2. Detail &amp; Desain</span>
+                        </button>
+
+                        <div class="flex-1 h-[1px] mx-3 ${activeStep === 3 ? 'bg-[#29B373]/60' : 'bg-[#2F3633]'}"></div>
+
+                        <div class="flex items-center gap-2.5 font-medium ${activeStep === 3 ? 'text-[#F5F7F6]' : 'text-[#5C6360]'}">
+                            ${activeStep === 3
+                    ? `<span class="w-3 h-3 rounded-full bg-[#F5F7F6] node-glow"></span>`
+                    : `<span class="w-2.5 h-2.5 rounded-full bg-[#363D3A]"></span>`
+                }
+                            <span>3. Konfirmasi &amp; WA</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // SCREEN 2: BOOKING PAGE (halamanBooking.jpg)
+        function renderCustomerBooking() {
+            const { totalQty, baseTotal, addonTotal, total, dp } = calculateBookingTotals();
+            const s = state.booking.sizes;
+            const mat = getMaterialById(state.booking.materialId);
+            const prt = getPrintById(state.booking.printId);
+
+            const daysHeader = ['Lo', 'Du', 'Mo', 'Du', 'Do', 'So', 'So'];
+            let calendarCells = '';
+            for (let d = 1; d <= 30; d++) {
+                const isFull = state.landingFullDates.includes(d) || state.calendarNov2026[d]?.status === 'full';
+                const isSelected = state.booking.selectedDay === d;
+                const isCircleMuted = [11, 12, 18, 25].includes(d);
+                calendarCells += `
+                    <button type="button" onclick="selectBookingDate(${d})"
+                        class="flex flex-col items-center justify-center py-2 rounded-lg transition relative ${isSelected ? 'bg-[#229A65]/25 ring-1 ring-[#29B373]' : 'hover:bg-[#1C201E]'}">
+                        <span class="w-7 h-7 flex items-center justify-center rounded-full text-xs font-medium
+                            ${isSelected ? 'bg-[#229A65] text-white font-bold' : isCircleMuted ? 'bg-[#262B29] text-[#8E9491]' : 'text-[#E2E6E4]'}">
+                            ${d}
+                        </span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${isFull ? 'bg-[#C75D5D]' : 'bg-[#29B373]'}"></span>
+                    </button>
+                `;
+            }
+
+            return `
+                ${renderCustomerNavbar()}
+                ${renderBookingStepper(1)}
+                <main class="max-w-[1280px] w-full mx-auto px-5 sm:px-8 pb-12 flex-1 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+                        <!-- COL 1: 1. PILIH TANGGAL PRODUKSI -->
+                        <div class="lg:col-span-4">
+                            <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-4">1. Pilih Tanggal Produksi</h2>
+                            <div class="bg-[#131615] border border-[#242927] rounded-2xl p-5">
+                                <div class="flex items-center justify-between px-2 pb-4">
+                                    <button class="text-[#8E9491] hover:text-[#F5F7F6] p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+                                    <span class="text-base font-semibold text-[#F5F7F6]">November 2026</span>
+                                    <button class="text-[#8E9491] hover:text-[#F5F7F6] p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+                                </div>
+                                <div class="grid grid-cols-7 text-center text-xs text-[#8E9491] mb-2">
+                                    ${daysHeader.map(day => `<span>${day}</span>`).join('')}
+                                </div>
+                                <div class="grid grid-cols-7 gap-y-1 text-center">
+                                    <div></div><div></div>
+                                    ${calendarCells}
+                                </div>
+                                <div class="flex items-center gap-5 pt-4 mt-3 border-t border-[#1E2321] text-xs text-[#D1D5DB]">
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#29B373]"></span> Tersedia</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C75D5D]"></span> Penuh</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 mt-3 text-xs text-[#8E9491]">
+                                <span>Labelsi:</span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#18261F] text-[#D1D5DB] border border-[#243B30]">
+                                    <span class="w-2 h-2 rounded-full bg-[#29B373]"></span> Tersedia
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#281919] text-[#D1D5DB] border border-[#3F2424]">
+                                    <span class="w-2 h-2 rounded-full bg-[#C75D5D]"></span> Penuh
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- COL 2: 2. DETAIL PESANAN -->
+                        <div class="lg:col-span-5 lg:border-x lg:border-[#1E2321] lg:px-7">
+                            <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-4">2. Detail Pesanan</h2>
+                            <div class="space-y-4">
+                                <!-- Offer Mode Pill Switcher (Core Offer vs Tripwire Sample) -->
+                                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#131615] border border-[#242927]">
+                                    <button type="button" onclick="setBookingOfferMode(false)"
+                                        class="py-2 px-2.5 rounded-lg text-xs font-semibold transition text-center ${!state.booking.isSample ? 'bg-[#F5F7F6] text-[#0B0D0C] shadow' : 'text-[#8E9491] hover:text-[#F5F7F6]'}">
+                                        Pre-Order Komunitas (Core Offer)
+                                    </button>
+                                    <button type="button" onclick="setBookingOfferMode(true)"
+                                        class="py-2 px-2.5 rounded-lg text-xs font-semibold transition text-center ${state.booking.isSample ? 'bg-[#D4A857] text-[#1A1408] shadow' : 'text-[#8E9491] hover:text-[#F5F7F6]'}">
+                                        Sample Satuan 1 Pcs (Rp 65.000)
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-medium text-[#A3A9A6] mb-1.5">Bahan Kaos</label>
+                                    <select onchange="updateBookingField('material', this.value)" ${state.booking.isSample ? 'disabled' : ''}
+                                        class="studio-select w-full bg-[#161A18] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-4 py-3 text-sm text-[#F5F7F6] focus:outline-none ${state.booking.isSample ? 'opacity-70 cursor-not-allowed' : ''}">
+                                        ${state.pricing.materials.map(m => `
+                                            <option value="${m.id}" ${state.booking.materialId === m.id ? 'selected' : ''}>${m.name}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-medium text-[#A3A9A6] mb-1.5">Jenis Sablon</label>
+                                    <select onchange="updateBookingField('print', this.value)" ${state.booking.isSample ? 'disabled' : ''}
+                                        class="studio-select w-full bg-[#161A18] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-4 py-3 text-sm text-[#F5F7F6] focus:outline-none ${state.booking.isSample ? 'opacity-70 cursor-not-allowed' : ''}">
+                                        ${state.pricing.prints.map(p => `
+                                            <option value="${p.id}" ${state.booking.printId === p.id ? 'selected' : ''}>${p.label}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-medium text-[#A3A9A6] mb-2">Jumlah &amp; Ukuran</label>
+                                    <div class="flex items-start gap-3">
+                                        ${['S', 'M', 'L', 'XL'].map(sz => `
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-12 h-12 rounded-xl bg-[#181C1A] border border-[#2F3633] flex items-center justify-center font-semibold text-sm text-[#F5F7F6] relative group">
+                                                    <span>${sz}</span>
+                                                    <div class="absolute -top-2 -right-2 hidden group-hover:flex gap-0.5">
+                                                        <button type="button" onclick="updateBookingSize('${sz}', -1)" class="w-4 h-4 rounded bg-[#242927] text-xs leading-none text-white">-</button>
+                                                        <button type="button" onclick="updateBookingSize('${sz}', 1)" class="w-4 h-4 rounded bg-[#229A65] text-xs leading-none text-white">+</button>
+                                                    </div>
+                                                </div>
+                                                <input type="number" min="0" value="${s[sz]}"
+                                                    onchange="updateBookingSize('${sz}', this.value, true)"
+                                                    class="w-12 mt-1.5 text-center bg-transparent border-b border-transparent focus:border-[#29B373] text-xs font-medium text-[#A3A9A6] focus:text-[#F5F7F6] focus:outline-none" />
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div class="pt-1">
+                                    <label class="block text-xs font-medium text-[#A3A9A6] mb-2">Upload File Desain</label>
+                                    <label onclick="if(!document.getElementById('design-upload-input').files.length) simulateDesignDrop()"
+                                        class="w-full rounded-xl border border-dashed ${state.booking.designFileName ? 'border-[#29B373] bg-[#229A65]/10' : 'border-[#2F3633] bg-[#131615] hover:border-[#4B5551]'} p-6 flex flex-col items-center justify-center text-center cursor-pointer transition">
+                                        <input id="design-upload-input" type="file" accept=".png,.cdr,.pdf,.ai" onchange="handleDesignFileUpload(this)" class="hidden" />
+                                        <svg class="w-8 h-8 text-[#8E9491] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+                                        </svg>
+                                        <span class="text-sm font-semibold text-[#F5F7F6]">
+                                            ${state.booking.designFileName ? state.booking.designFileName : 'Upload File Desain'}
+                                        </span>
+                                        <span class="text-xs text-[#8E9491] mt-1">
+                                            ${state.booking.designFileName ? 'Klik untuk mengganti file desain' : 'Upload File Desain (.PNG, .CDR, .PDF)'}
+                                        </span>
+                                    </label>
+                                    <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-[#8E9491]">
+                                        <span>Belum punya desain siap cetak?</span>
+                                        <button type="button" onclick="openModal('lead-magnet')" class="text-[#29B373] hover:text-[#34D399] font-semibold underline underline-offset-2 transition text-right">
+                                            Klaim FREE Konsultasi &amp; Mockup Digital
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Profit Maximizer Toggle Card -->
+                                <div onclick="toggleProfitMaximizer()"
+                                    class="cursor-pointer rounded-xl border p-4 transition flex items-start gap-3.5 ${state.booking.profitMaximizer ? 'bg-[#229A65]/15 border-[#29B373]' : 'bg-[#131615] border-[#242927] hover:border-[#38403D]'}">
+                                    <div class="pt-0.5">
+                                        <div class="w-5 h-5 rounded-md border flex items-center justify-center transition ${state.booking.profitMaximizer ? 'bg-[#229A65] border-[#29B373] text-white' : 'bg-[#181C1A] border-[#38403D]'}">
+                                            ${state.booking.profitMaximizer ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                            <span class="text-xs sm:text-sm font-semibold text-[#F5F7F6]">Upgrade Express 3 Hari &amp; Kemasan Premium (+Rp 350.000)</span>
+                                        </div>
+                                        <p class="text-[11px] sm:text-xs text-[#8E9491] mt-1 leading-relaxed">
+                                            Prioritas jalur produksi cepat (Express 3 hari) + kemasan ziplock eksklusif + stiker brand + free 2 pcs
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COL 3: RINGKASAN BIAYA (TICKET CARD) -->
+                        <div class="lg:col-span-3">
+                            <div class="bg-[#131615] border border-[#242927] rounded-2xl overflow-hidden shadow-xl">
+                                <div class="receipt-header h-7"></div>
+                                <div class="p-5 pt-4 space-y-5">
+                                    <h3 class="font-display font-semibold text-xl text-[#F5F7F6]">Ringkasan Biaya</h3>
+
+                                    <div class="space-y-2.5 text-sm">
+                                        ${state.booking.isSample ? `
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-[#D4A857] text-xs font-semibold">Paket Sample 1 Pcs (DTF A4)</span>
+                                                <span class="font-semibold text-[#F5F7F6] text-xs">${formatRupiah(baseTotal)}</span>
+                                            </div>
+                                        ` : `
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[#8E9491]">Bahan</span>
+                                                <span class="font-semibold text-[#F5F7F6] text-right">${mat.name}</span>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[#8E9491]">Sablon</span>
+                                                <span class="font-semibold text-[#F5F7F6] text-right">${prt.name}</span>
+                                            </div>
+                                        `}
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[#8E9491]">Jumlah:</span>
+                                            <span class="font-semibold text-[#F5F7F6] text-right">${totalQty} Pcs (S:${s.S}, M:${s.M}, L:${s.L}, XL:${s.XL})</span>
+                                        </div>
+                                        ${state.booking.profitMaximizer ? `
+                                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1E2321] text-xs">
+                                                <span class="text-[#29B373] font-medium">Express 3 Hari &amp; Kemasan:</span>
+                                                <span class="font-semibold text-[#29B373]">+${formatRupiah(addonTotal)}</span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+
+                                    <div class="pt-4 border-t border-[#242927] text-center space-y-3">
+                                        <div>
+                                            <p class="text-sm text-[#D1D5DB]">Total Harga:</p>
+                                            <p class="font-display font-bold text-2xl sm:text-[26px] text-[#F5F7F6] tracking-tight mt-0.5">${formatRupiah(total)}</p>
+                                        </div>
+
+                                        <div class="bg-[#1C201E] border border-[#2A302D] rounded-lg py-2 px-3 text-xs text-[#D1D5DB]">
+                                            Nominal DP (${state.pricing.dpPercent}%): <strong class="text-[#F5F7F6] font-bold">${formatRupiah(dp)}</strong>
+                                        </div>
+
+                                        <button type="button" onclick="confirmBookingAndCreateOrder()"
+                                            class="w-full py-3 px-4 rounded-xl bg-[#229A65] hover:bg-[#29B373] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg">
+                                            <span>Konfirmasi &amp; Lanjut ke WhatsApp</span>
+                                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            `;
+        }
+
+        // SCREEN 3: DETAIL INVOICE & KONFIRMASI WA (halamanDetailPesanan.jpg)
+        function renderCustomerConfirmation() {
+            const order = state.orders.find(o => o.id === state.booking.lastCreatedInvoice) || state.orders[0];
+            const sz = order.sizes;
+
+            return `
+                ${renderCustomerNavbar()}
+                ${renderBookingStepper(3)}
+                <main class="max-w-[1140px] w-full mx-auto px-5 sm:px-8 pb-12 flex-1 fade-in">
+                    <div class="mb-6">
+                        <h1 class="font-display font-bold text-2xl sm:text-3xl text-[#F5F7F6]">Pesanan Berhasil Dibuat!</h1>
+                        <p class="text-sm text-[#8E9491] mt-1">Silakan lanjutkan konfirmasi desain &amp; pembayaran DP melalui WhatsApp Admin</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                        <!-- LEFT CARD: DETAIL INVOICE & PEMBAYARAN -->
+                        <div class="lg:col-span-7 bg-[#131615] border border-[#242927] rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                            <div class="space-y-4">
+                                <h2 class="font-display font-semibold text-lg text-[#F5F7F6]">Detail Invoice &amp; Pembayaran</h2>
+
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <span class="font-display font-bold text-xl sm:text-2xl text-[#F5F7F6]">Invoice: ${order.id}</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#D4A857] text-[#1A1408]">
+                                        Menunggu Konfirmasi DP
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-y-2 text-sm pt-1">
+                                    <div class="sm:col-span-4 text-[#8E9491]">Tanggal Booking:</div>
+                                    <div class="sm:col-span-8 font-medium text-[#F5F7F6]">${order.schedule}</div>
+
+                                    <div class="sm:col-span-4 text-[#8E9491]">Spesifikasi:</div>
+                                    <div class="sm:col-span-8 font-medium text-[#F5F7F6]">
+                                        ${order.isSample ? 'Paket Sample 1 Pcs (DTF A4)' : `${order.material} • ${order.print}`} • ${order.qty} Pcs (S:${sz.S}, M:${sz.M}, L:${sz.L}, XL:${sz.XL})
+                                        ${order.profitMaximizer ? '<span class="block text-xs text-[#29B373] mt-1">+ Upgrade Express 3 Hari &amp; Kemasan Premium (+Rp 350.000)</span>' : ''}
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-[#242927] pt-3.5 space-y-2 text-sm">
+                                    <div class="grid grid-cols-12">
+                                        <span class="col-span-4 text-[#8E9491]">Total Harga</span>
+                                        <span class="col-span-8 font-bold text-[#F5F7F6]">${formatRupiah(order.total)}</span>
+                                    </div>
+                                    <div class="grid grid-cols-12">
+                                        <span class="col-span-4 text-[#8E9491]">Nominal DP (${state.pricing.dpPercent}%):</span>
+                                        <span class="col-span-8 font-bold text-[#F5F7F6]">${formatRupiah(order.dp)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Manual Payment Box -->
+                            <div class="bg-[#181C1A] border border-[#292F2C] rounded-xl p-4 space-y-1.5">
+                                <p class="text-xs font-semibold text-[#F5F7F6]">Metode Pembayaran Manual</p>
+                                <p class="text-xs sm:text-sm text-[#D1D5DB]">Transfer Bank BCA: <span class="font-mono font-medium text-[#F5F7F6]">1234567890</span> a.n. ELVORN APPAREL</p>
+                                <p class="text-xs sm:text-sm text-[#D1D5DB]">DANA: <span class="font-mono font-medium text-[#F5F7F6]">0812-3456-7890</span></p>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT CARD: PREVIEW PESAN OTOMATIS WHATSAPP -->
+                        <div class="lg:col-span-5 bg-[#131615] border border-[#242927] rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                            <div>
+                                <h2 class="font-display font-semibold text-lg text-[#F5F7F6] mb-3.5">Preview Pesan Otomatis WhatsApp</h2>
+                                <div class="bg-[#1B2224] border border-[#2A3336] rounded-xl p-4 text-xs sm:text-sm text-[#E2E8F0] leading-relaxed font-sans space-y-3">
+                                    <p>Halo Admin ELVORN, saya ingin konfirmasi pesanan:</p>
+                                    <div class="space-y-0.5 text-[#CBD5E1]">
+                                        <p>No. Invoice: <span class="text-white font-medium">${order.id}</span></p>
+                                        <p>| Jadwal: ${order.schedule}</p>
+                                        ${order.isSample ? `<p>| Paket: Sample Satuan 1 Pcs (DTF A4)</p>` : ''}
+                                        ${order.profitMaximizer ? `<p>| Add-on: + Upgrade Express 3 Hari &amp; Kemasan Premium (+Rp 350.000)</p>` : ''}
+                                        <p>| Total: ${formatRupiah(order.total)}</p>
+                                        <p>| DP (${state.pricing.dpPercent}%): ${formatRupiah(order.dp)}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <button onclick="openWhatsAppOrderById('${order.id}')"
+                                    class="w-full py-3 px-4 rounded-xl bg-[#229A65] hover:bg-[#29B373] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                                    </svg>
+                                    <span>Buka WhatsApp &amp; Kirim Bukti DP</span>
+                                </button>
+                                <button onclick="navigateCustomer('dashboard')"
+                                    class="w-full py-2.5 px-4 rounded-xl border border-[#2F3633] hover:border-[#8E9491] bg-[#161A18] text-sm font-medium text-[#D1D5DB] hover:text-white transition">
+                                    Lihat Status di Pesanan Saya
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            `;
+        }
+
+        // SCREEN 4: BERANDA USER / PEMANTAUAN PROGRES PESANAN (halamanBerandaUser.jpg)
+        function renderCustomerDashboard() {
+            const activeOrder = state.orders.find(o => o.id === 'ELV-20261123') || state.orders[0];
+            const sz = activeOrder.sizes;
+            const sisaPelunasan = Math.max(0, activeOrder.total - activeOrder.dp);
+            const completedOrders = state.orders.filter(o => o.status === 'Selesai');
+            const historyRows = completedOrders.length >= 2
+                ? completedOrders
+                : [
+                    state.orders.find(o => o.id === 'ELV-20261110'),
+                    state.orders.find(o => o.id === 'ELV-20261110')
+                ].filter(Boolean);
+
+            const stageMap = {
+                'Antrean': 2,
+                'Setting Film': 3,
+                'Sablon': 4,
+                'Finishing': 5,
+                'Lunas & Selesai': 5
+            };
+            const currentStep = activeOrder.status === 'Menunggu DP' ? 1 : (stageMap[activeOrder.stage] || 4);
+
+            const trackerSteps = [
+                { num: 1, title: 'Menunggu<br>Konfirmasi DP', time: '23 Nov 14:00' },
+                { num: 2, title: 'Antrean<br>Produksi', time: '23 Nov 14:00' },
+                { num: 3, title: 'Setting Film', time: '23 Nov 16:30' },
+                { num: 4, title: 'Proses<br>Sablon', time: '' },
+                { num: 5, title: 'Finishing &amp;<br>Selesai', time: '' }
+            ];
+
+            return `
+                <div class="min-h-screen flex flex-col lg:flex-row bg-[#0B0D0C] fade-in">
+                    <!-- LEFT SIDEBAR -->
+                    <aside class="w-full lg:w-[250px] border-b lg:border-b-0 lg:border-r border-[#1E2321] bg-[#0D100F] p-5 flex flex-col justify-between shrink-0">
+                        <div>
+                            <button onclick="navigateCustomer('landing')" class="mb-8 block focus:outline-none">
+                                ${renderElvornLogo('h-7')}
+                            </button>
+
+                            <nav class="flex lg:flex-col gap-2 overflow-x-auto">
+                                <button onclick="navigateCustomer('dashboard')"
+                                    class="flex items-center justify-between px-4 py-3 rounded-xl bg-[#1C201E] text-[#F5F7F6] text-sm font-medium w-full text-left whitespace-nowrap">
+                                    <span class="flex items-center gap-3">
+                                        <svg class="w-4 h-4 text-[#F5F7F6]" viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-4V5c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM10 5h4v2h-4V5z"/></svg>
+                                        Pesanan Saya
+                                    </span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#F5F7F6] ml-2"></span>
+                                </button>
+
+                                <button onclick="navigateCustomer('booking')"
+                                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#8E9491] hover:text-[#F5F7F6] hover:bg-[#161A18] text-sm font-medium w-full text-left whitespace-nowrap transition">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    Buat Order Baru
+                                </button>
+
+                                <button onclick="showToast('Profil aktif: ${state.currentUser.fullName} (${state.currentUser.wa})')"
+                                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#8E9491] hover:text-[#F5F7F6] hover:bg-[#161A18] text-sm font-medium w-full text-left whitespace-nowrap transition">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                    Profil
+                                </button>
+
+                                <button onclick="logoutCustomer()"
+                                    class="lg:hidden flex items-center gap-2.5 px-4 py-3 rounded-xl text-[#8E9491] hover:text-[#F5F7F6] hover:bg-[#1B1313] text-sm font-medium whitespace-nowrap transition">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                                    </svg>
+                                    <span>Keluar</span>
+                                </button>
+                            </nav>
+                        </div>
+
+                        <div class="hidden lg:flex flex-col gap-1 mt-8">
+                            <button onclick="navigateCustomer('landing')" class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#8E9491] hover:text-[#F5F7F6] transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                                Kembali ke Beranda
+                            </button>
+                            <button onclick="logoutCustomer()"
+                                class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#8E9491] hover:text-[#F5F7F6] transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                <span>Keluar</span>
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- MAIN CONTENT -->
+                    <main class="flex-1 p-5 sm:p-8 max-w-[1040px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-[#1E2321]">
+                            <h1 class="font-display font-bold text-2xl sm:text-3xl text-[#F5F7F6]">Pemantauan Progres Pesanan</h1>
+                            <div class="text-xs text-[#8E9491]">
+                                <button onclick="navigateCustomer('landing')" class="hover:text-[#F5F7F6]">Beranda</button>
+                                <span class="mx-1.5">&gt;</span>
+                                <span class="text-[#F5F7F6]">Pesanan saya</span>
+                            </div>
+                        </div>
+
+                        <!-- ACTIVE INVOICE CARD -->
+                        <div class="bg-[#131615] border border-[#242927] rounded-2xl p-5 sm:p-6 mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                            <div class="flex-1 space-y-3.5 w-full">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <h2 class="font-display font-bold text-xl sm:text-2xl text-[#F5F7F6]">Invoice: ${activeOrder.id}</h2>
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold ${activeOrder.status === 'Selesai' ? 'bg-[#229A65] text-white' : 'bg-[#86BFA0] text-[#0B1F15]'}">
+                                        ${activeOrder.status === 'Selesai' ? 'Selesai' : 'In Production'}
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs sm:text-sm pb-3 border-b border-[#222725]">
+                                    <div><span class="text-[#8E9491]">Tanggal Booking:</span> <strong class="text-[#F5F7F6] font-semibold">${activeOrder.schedule}</strong></div>
+                                    <div><span class="text-[#8E9491]">Spesifikasi:</span> <strong class="text-[#F5F7F6] font-semibold">${activeOrder.qty} Pcs (S:${sz.S}, M:${sz.M}, L:${sz.L}, XL:${sz.XL})</strong></div>
+                                </div>
+
+                                <div class="text-xs sm:text-sm">
+                                    <span class="text-[#8E9491]">Sisa Pelunasan:</span>
+                                    <strong class="text-[#F5F7F6] font-bold ml-1">${activeOrder.status === 'Selesai' ? 'Rp 0 (Lunas)' : formatRupiah(sisaPelunasan)}</strong>
+                                </div>
+                            </div>
+
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#2F3633] shrink-0">
+                                ${renderTshirtMockupSVG(state.portfolios[3], true)}
+                            </div>
+                        </div>
+
+                        <!-- 5-STEP HORIZONTAL PROGRESS TRACKER -->
+                        <div class="bg-[#131615] border border-[#242927] rounded-2xl p-6 mb-8 overflow-x-auto">
+                            <div class="min-w-[620px] flex items-start justify-between relative">
+                                ${trackerSteps.map((st, idx) => {
+                const isCompleted = st.num < currentStep;
+                const isCurrent = st.num === currentStep;
+                const lineCompleted = st.num < currentStep;
+                return `
+                                        <div class="flex-1 flex flex-col items-center text-center relative">
+                                            ${idx < trackerSteps.length - 1 ? `
+                                                <div class="absolute top-3.5 left-1/2 w-full h-[2px] ${lineCompleted ? 'bg-[#86BFA0]' : 'bg-[#2A302D]'}"></div>
+                                            ` : ''}
+                                            <div class="relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
+                                                ${isCompleted ? 'bg-[#86BFA0] text-[#0B1F15]' : isCurrent ? 'bg-[#F5F7F6] text-[#0B0D0C] node-glow' : 'bg-[#262B29] text-[#6B7280]'}">
+                                                ${isCompleted
+                        ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`
+                        : st.num}
+                                            </div>
+                                            <p class="mt-2.5 text-xs leading-snug ${isCurrent ? 'font-bold text-[#F5F7F6]' : isCompleted ? 'font-medium text-[#D1D5DB]' : 'text-[#6B7280]'}">
+                                                ${st.title}
+                                            </p>
+                                            ${st.time ? `<span class="text-[11px] text-[#6B7280] mt-1">${st.time}</span>` : ''}
+                                        </div>
+                                    `;
+            }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- RIWAYAT PESANAN SAYA -->
+                        <div>
+                            <h3 class="font-display font-semibold text-lg text-[#F5F7F6] mb-3.5">Riwayat Pesanan Saya</h3>
+                            <div class="bg-[#131615] border border-[#242927] rounded-2xl overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                        <thead>
+                                            <tr class="border-b border-[#242927] text-[#8E9491] font-medium">
+                                                <th class="py-3.5 px-5">Invoice</th>
+                                                <th class="py-3.5 px-4">Tanggal</th>
+                                                <th class="py-3.5 px-4">Tipe Sablon</th>
+                                                <th class="py-3.5 px-4">Jumlah</th>
+                                                <th class="py-3.5 px-4">Total Biaya</th>
+                                                <th class="py-3.5 px-5 text-right">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-[#1E2321]">
+                                            ${historyRows.map(row => `
+                                                <tr class="hover:bg-[#181C1A] transition">
+                                                    <td class="py-3.5 px-5 font-medium text-[#F5F7F6]">${row.id}</td>
+                                                    <td class="py-3.5 px-4 text-[#D1D5DB]">${row.schedule}</td>
+                                                    <td class="py-3.5 px-4 text-[#D1D5DB]">Tipe Sablon</td>
+                                                    <td class="py-3.5 px-4 text-[#D1D5DB]">1</td>
+                                                    <td class="py-3.5 px-4 text-[#F5F7F6] font-medium">${formatRupiah(row.total)}</td>
+                                                    <td class="py-3.5 px-5 text-right">
+                                                        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#86BFA0] text-[#0B1F15]">
+                                                            Selesai
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+        }
+
+        // SCREEN 5: LOGIN / DAFTAR PAGE (halamanDaftar.jpg)
+        function renderCustomerAuth() {
+            const isRegister = state.authTab === 'register';
+            return `
+                ${renderCustomerNavbar()}
+                <main class="max-w-[1160px] w-full mx-auto px-5 sm:px-8 py-8 sm:py-10 flex-1 flex items-center fade-in">
+                    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                        <!-- LEFT CARD: STUDIO RACK + TESTIMONIAL -->
+                        <div class="lg:col-span-6">
+                            ${renderStudioRackHero(true)}
+                        </div>
+
+                        <!-- RIGHT CARD: FORM MASUK / DAFTAR -->
+                        <div class="lg:col-span-6 lg:border-l lg:border-[#1E2321] lg:pl-8 flex items-center">
+                            <div class="w-full bg-[#131615] border border-[#242927] rounded-2xl p-6 sm:p-8">
+                                <div class="flex justify-center mb-6">
+                                    ${renderElvornLogo('h-8')}
+                                </div>
+
+                                <!-- Tabs -->
+                                <div class="grid grid-cols-2 border-b border-[#242927] mb-6 text-sm font-medium">
+                                    <button type="button" onclick="setAuthTab('login')"
+                                        class="pb-3 text-center transition border-b-2 ${!isRegister ? 'border-[#29B373] text-[#F5F7F6]' : 'border-transparent text-[#8E9491] hover:text-[#F5F7F6]'}">
+                                        Masuk
+                                    </button>
+                                    <button type="button" onclick="setAuthTab('register')"
+                                        class="pb-3 text-center transition border-b-2 ${isRegister ? 'border-[#29B373] text-[#F5F7F6]' : 'border-transparent text-[#8E9491] hover:text-[#F5F7F6]'}">
+                                        Daftar
+                                    </button>
+                                </div>
+
+                                <form onsubmit="submitAuthForm(event)" class="space-y-4">
+                                    ${isRegister ? `
+                                        <div>
+                                            <input id="auth-name" type="text" required placeholder="Nama Lengkap"
+                                                class="w-full bg-[#161A18] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-4 py-3 text-sm text-[#F5F7F6] placeholder-[#8E9491] focus:outline-none" />
+                                        </div>
+                                        <div>
+                                            <input id="auth-wa" type="tel" required placeholder="Nomor WhatsApp"
+                                                class="w-full bg-[#161A18] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-4 py-3 text-sm text-[#F5F7F6] placeholder-[#8E9491] focus:outline-none" />
+                                        </div>
+                                    ` : ''}
+                                    <div>
+                                        <input id="auth-email" type="email" required placeholder="Email"
+                                            class="w-full bg-[#161A18] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-4 py-3 text-sm text-[#F5F7F6] placeholder-[#8E9491] focus:outline-none" />
+                                    </div>
+                                    <div>
+                                        <input id="auth-pass" type="password" required placeholder="Password"
+                                            class="w-full bg-[#161A18] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-4 py-3 text-sm text-[#F5F7F6] placeholder-[#8E9491] focus:outline-none" />
+                                    </div>
+
+                                    <button type="submit"
+                                        class="w-full py-3 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-sm transition shadow-lg mt-2">
+                                        ${isRegister ? 'Daftar & Mulai Pesan' : 'Masuk ke Akun'}
+                                    </button>
+                                </form>
+
+                                <p class="text-center text-xs text-[#8E9491] mt-4">
+                                    ${isRegister
+                    ? `Sudah punya akun? <button type="button" onclick="setAuthTab('login')" class="text-[#F5F7F6] hover:underline font-medium">Masuk di sini</button>`
+                    : `Belum punya akun? <button type="button" onclick="setAuthTab('register')" class="text-[#F5F7F6] hover:underline font-medium">Daftar sekarang</button>`}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            `;
+        }
+
+        // =========================================================================
+        // 6. ADMIN DASHBOARD VIEWS (4 SCREENS)
+        // =========================================================================
+        function renderAdminSidebar() {
+            const navItems = [
+                {
+                    id: 'verifikasi',
+                    label: 'Dashboard',
+                    icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`
+                },
+                {
+                    id: 'verifikasi-sub',
+                    target: 'verifikasi',
+                    label: 'Verifikasi DP',
+                    icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>`
+                },
+                {
+                    id: 'kalender',
+                    label: 'Kelola Kalender',
+                    icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></svg>`
+                },
+                {
+                    id: 'produksi',
+                    label: 'Update Produksi',
+                    icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`
+                },
+                {
+                    id: 'portofolio',
+                    label: 'Portofolio & Harga',
+                    icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>`
+                }
+            ];
+
+            return `
+                <aside class="w-full lg:w-[240px] border-b lg:border-b-0 lg:border-r border-[#1E2321] bg-[#0D100F] p-5 flex flex-col justify-between shrink-0">
+                    <div>
+                        <button onclick="switchRole('customer', 'landing')" class="mb-8 block focus:outline-none">
+                            ${renderElvornLogo('h-7')}
+                        </button>
+
+                        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto">
+                            ${navItems.map(item => {
+                const target = item.target || item.id;
+                const isActive = (item.id === 'verifikasi' && state.adminPage === 'verifikasi')
+                    || (item.id !== 'verifikasi-sub' && state.adminPage === item.id);
+                return `
+                                    <button onclick="navigateAdmin('${target}')"
+                                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-left
+                                        ${isActive ? 'bg-[#1C201E] text-[#F5F7F6]' : 'text-[#8E9491] hover:text-[#F5F7F6] hover:bg-[#141816]'}">
+                                        <span class="${isActive ? 'text-[#F5F7F6]' : 'text-[#737A77]'}">${item.icon}</span>
+                                        <span>${item.label}</span>
+                                    </button>
+                                `;
+            }).join('')}
+                        </nav>
+                    </div>
+
+                    <button onclick="switchRole('customer', 'landing')"
+                        class="hidden lg:flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-[#8E9491] hover:text-[#F5F7F6] transition mt-8">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </aside>
+            `;
+        }
+
+        // ADMIN SCREEN 1: DASHBOARD & VERIFIKASI DP (halamanVerifikasi.jpg)
+        function renderAdminVerifikasi() {
+            const pendingCount = state.orders.filter(o => o.status === 'Menunggu DP').length + 2;
+            const inProdCount = state.orders.filter(o => o.status === 'Produksi').length + 4;
+            const totalDpSum = state.orders.reduce((acc, o) => acc + (o.dp || 0), 0) + 1255000;
+
+            const tableRows = [
+                ...state.orders.filter(o => o.id !== 'ELV-20261110'),
+                {
+                    id: 'ELV-00197',
+                    customer: 'Pelanggan',
+                    material: 'Cotton Combed 30s',
+                    print: 'DTF',
+                    qty: 24,
+                    schedule: '28 Nov 2026',
+                    total: 1560000,
+                    dp: 780000,
+                    isSample: false,
+                    profitMaximizer: false,
+                    status: 'Produksi',
+                    altBtn: 'amber'
+                }
+            ];
+
+            return `
+                <div class="min-h-screen flex flex-col lg:flex-row bg-[#0B0D0C] fade-in">
+                    ${renderAdminSidebar()}
+                    <main class="flex-1 p-5 sm:p-8 max-w-[1140px]">
+                        <!-- 4 KPI CARDS -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+                            <div class="bg-[#131615] border border-[#242927] rounded-xl p-4 relative overflow-hidden">
+                                <div class="flex items-start justify-between">
+                                    <p class="text-xs text-[#A3A9A6] leading-snug">Menunggu<br>Verifikasi DP</p>
+                                    <svg class="w-4 h-4 text-[#8E9491]" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                                </div>
+                                <p class="font-display font-bold text-2xl sm:text-3xl text-[#F5F7F6] mt-3">${pendingCount}</p>
+                                <div class="w-1/2 h-[2px] bg-[#6E7572] mx-auto mt-3 rounded-full"></div>
+                            </div>
+
+                            <div class="bg-[#131615] border border-[#242927] rounded-xl p-4 relative overflow-hidden">
+                                <div class="flex items-start justify-between">
+                                    <p class="text-xs text-[#A3A9A6] leading-snug">Kuota Terkunci<br>Minggu Ini</p>
+                                    <button onclick="state.quotaLockedToggle = !state.quotaLockedToggle; render()"
+                                        class="w-8 h-4 rounded-full p-0.5 transition ${state.quotaLockedToggle ? 'bg-[#3B423F]' : 'bg-[#222725]'}">
+                                        <span class="block w-3 h-3 rounded-full bg-[#A3A9A6] transition-transform ${state.quotaLockedToggle ? 'translate-x-4' : 'translate-x-0'}"></span>
+                                    </button>
+                                </div>
+                                <p class="font-display font-bold text-2xl sm:text-3xl text-[#F5F7F6] mt-3">180 Pcs</p>
+                                <div class="w-1/2 h-[2px] bg-[#6E7572] mx-auto mt-3 rounded-full"></div>
+                            </div>
+
+                            <div class="bg-[#131615] border border-[#242927] rounded-xl p-4 relative overflow-hidden">
+                                <p class="text-xs text-[#A3A9A6] leading-snug">Sedang Produksi</p>
+                                <p class="font-display font-bold text-2xl sm:text-3xl text-[#F5F7F6] mt-6">${inProdCount} Order</p>
+                                <div class="w-1/2 h-[2px] bg-[#6E7572] mx-auto mt-3 rounded-full"></div>
+                            </div>
+
+                            <div class="bg-[#131615] border border-[#242927] rounded-xl p-4 relative overflow-hidden">
+                                <p class="text-xs text-[#A3A9A6] leading-snug">Total DP Masuk</p>
+                                <p class="font-display font-bold text-2xl sm:text-[26px] text-[#F5F7F6] mt-6">${formatRupiah(totalDpSum)}</p>
+                                <div class="w-1/2 h-[2px] bg-[#6E7572] mx-auto mt-3 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- TABLE: DAFTAR PESANAN & VERIFIKASI DP -->
+                        <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-4">Daftar Pesanan &amp; Verifikasi DP</h2>
+                        <div class="bg-[#131615] border border-[#242927] rounded-2xl overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="border-b border-[#242927] text-[#8E9491] font-medium">
+                                            <th class="py-3.5 px-5">Invoice</th>
+                                            <th class="py-3.5 px-4">Pelanggan</th>
+                                            <th class="py-3.5 px-4">Spesifikasi</th>
+                                            <th class="py-3.5 px-4">Jadwal</th>
+                                            <th class="py-3.5 px-4">Status</th>
+                                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#1E2321]">
+                                        ${tableRows.map((row, idx) => {
+                const isPending = row.status === 'Menunggu DP';
+                const showChatWa = idx === 0 || idx === 2 || idx === 3;
+                return `
+                                                <tr class="hover:bg-[#171B19] transition">
+                                                    <td class="py-3.5 px-5">
+                                                        <div class="font-semibold text-[#F5F7F6]">${row.id}</div>
+                                                        ${idx === 0 ? `<div class="text-xs text-[#8E9491] mt-0.5">${row.qty} Pcs • DTF</div>` : ''}
+                                                    </td>
+                                                    <td class="py-3.5 px-4 text-[#D1D5DB]">${row.customer}</td>
+                                                    <td class="py-3.5 px-4 text-[#D1D5DB]">
+                                                        <div>${row.qty} Pcs • ${row.print.replace('Sablon ', '')}</div>
+                                                        ${row.isSample ? '<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#D4A857]/20 text-[#D4A857]">Sample 1 Pcs</span>' : ''}
+                                                        ${row.profitMaximizer ? '<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#229A65]/20 text-[#6EE7B7]">+ Express 3 Hari &amp; Kemasan</span>' : ''}
+                                                    </td>
+                                                    <td class="py-3.5 px-4 text-[#D1D5DB]">${row.schedule}</td>
+                                                    <td class="py-3.5 px-4">
+                                                        ${isPending
+                        ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#3B403E] text-[#E2E6E4]">Menunggu DP</span>`
+                        : `<span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#1C4B36] text-[#6EE7B7]">Produksi</span>`
+                    }
+                                                    </td>
+                                                    <td class="py-3.5 px-5 text-right">
+                                                        <div class="inline-flex items-center gap-2">
+                                                            ${showChatWa ? `
+                                                                <button onclick="openWhatsAppOrderById('${row.id}')"
+                                                                    class="px-3.5 py-1.5 rounded-lg bg-[#168A56] hover:bg-[#229A65] text-white text-xs font-semibold transition">
+                                                                    Chat WA
+                                                                </button>
+                                                            ` : ''}
+                                                            <button onclick="openVerifyDpModalById('${row.id}')"
+                                                                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition
+                                                                ${row.altBtn === 'amber'
+                        ? 'bg-[#D99B26] hover:bg-[#E5A936] text-[#140F05]'
+                        : 'bg-[#E5E7EB] hover:bg-white text-[#0B0D0C]'}">
+                                                                Verifikasi DP
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `;
+            }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+        }
+
+        // RIGHT SIDEBAR PANEL SHARED BY KELOLA KALENDER & UPDATE PRODUKSI
+        function renderActiveStagesColumn() {
+            const stages = ['Antrean', 'Setting Film', 'Sablon', 'Finishing', 'Lunas & Selesai'];
+            const activeList = state.orders.slice(0, 3);
+
+            return `
+                <div>
+                    <h2 class="font-display font-semibold text-xl text-[#F5F7F6] mb-4">Update Tahapan Produksi Aktif</h2>
+                    <div class="space-y-4">
+                        ${activeList.map(order => `
+                            <div class="bg-[#131615] border border-[#242927] rounded-2xl p-4 space-y-3">
+                                <div>
+                                    <h3 class="font-display font-semibold text-base text-[#F5F7F6]">${order.id} • ${order.qty} Pcs DTF</h3>
+                                    <p class="text-sm text-[#D1D5DB]">${order.customer} - Kaos Komunitas</p>
+                                    <p class="text-xs text-[#8E9491] mt-0.5">${order.material} • ${order.print}</p>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs text-[#A3A9A6] mb-2">Stage Update</p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${stages.map(st => {
+                const active = order.stage === st;
+                return `
+                                                <button type="button" onclick="selectProductionStage('${order.id}', '${st}')"
+                                                    class="px-2.5 py-1 rounded-full text-[11px] font-medium transition
+                                                    ${active
+                        ? 'bg-[#F5F7F6] text-[#0B0D0C] font-semibold shadow'
+                        : 'bg-[#222725] text-[#A3A9A6] hover:text-[#F5F7F6]'}">
+                                                    ${st}
+                                                </button>
+                                            `;
+            }).join('')}
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="handleUpdateStageButton('${order.id}')"
+                                    class="w-full py-2.5 rounded-xl bg-[#2A302D] hover:bg-[#363E3A] border border-[#38403D] text-xs font-semibold text-[#F5F7F6] transition">
+                                    Update Status
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ADMIN SCREEN 2: KELOLA KALENDER (halamanKelolaKalender.jpg)
+        function renderAdminKalender() {
+            const daysHeader = ['Nov', 'Mo', 'Tul', 'We', 'Dh', 'Fr', 'Sa'];
+            let gridCells = `
+                <div class="border border-[#242927] min-h-[62px]"></div>
+                <div class="border border-[#242927] min-h-[62px]"></div>
+            `;
+
+            for (let d = 1; d <= 30; d++) {
+                const slot = state.calendarNov2026[d];
+                const isFull = slot.status === 'full';
+                gridCells += `
+                    <button type="button" onclick="toggleCalendarSlot(${d})"
+                        title="Klik untuk ubah status Tersedia / Penuh"
+                        class="border border-[#242927] p-1.5 flex flex-col items-center justify-between min-h-[64px] hover:bg-[#1A1E1C] transition">
+                        <span class="text-sm font-medium text-[#E2E6E4]">${d}</span>
+                        <span class="w-full py-0.5 px-1 rounded text-[10px] font-semibold leading-tight text-center
+                            ${isFull ? 'bg-[#8E4747] text-[#FDE8E8]' : 'bg-[#739B83] text-[#0C1D13]'}">
+                            ${isFull ? `${state.dailyQuotaLimit}/${state.dailyQuotaLimit}<br>FULL` : `80/${state.dailyQuotaLimit}<br>pcs`}
+                        </span>
+                    </button>
+                `;
+            }
+
+            return `
+                <div class="min-h-screen flex flex-col lg:flex-row bg-[#0B0D0C] fade-in">
+                    ${renderAdminSidebar()}
+                    <main class="flex-1 p-5 sm:p-8 max-w-[1160px]">
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+                            <!-- LEFT: KONTROL KUOTA KALENDER PRODUKSI -->
+                            <div class="xl:col-span-7">
+                                <h1 class="font-display font-bold text-2xl text-[#F5F7F6]">Kontrol Kuota Kalender Produksi</h1>
+                                <p class="text-xs text-[#8E9491] mt-1 mb-5">Halaman Update Progres &amp; Kontrol Kalender Admin</p>
+
+                                <div class="bg-[#131615] border border-[#242927] rounded-2xl p-5">
+                                    <h2 class="font-display font-semibold text-lg text-[#F5F7F6] mb-3 px-1">November 2026</h2>
+
+                                    <div class="grid grid-cols-7 text-center text-xs text-[#8E9491] pb-2">
+                                        ${daysHeader.map(h => `<span>${h}</span>`).join('')}
+                                    </div>
+
+                                    <div class="grid grid-cols-7 border-collapse rounded-lg overflow-hidden">
+                                        ${gridCells}
+                                    </div>
+
+                                    <div class="flex items-center gap-5 pt-4 text-xs text-[#D1D5DB]">
+                                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#739B83]"></span> Tersedia</span>
+                                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#9E5252]"></span> Penuh</span>
+                                    </div>
+
+                                    <div class="mt-4 pt-3 border-t border-[#1E2321]">
+                                        <p class="text-sm font-medium text-[#F5F7F6] mb-2.5">Batas Kuota Harian</p>
+                                        <div class="flex flex-wrap items-center gap-3">
+                                            <div class="inline-flex items-center bg-[#181C1A] border border-[#2F3633] rounded-xl overflow-hidden">
+                                                <button type="button" onclick="adjustDailyQuotaLimit(-10)" class="px-3.5 py-2.5 text-[#8E9491] hover:text-white hover:bg-[#222725] transition font-bold">−</button>
+                                                <span class="px-4 py-2.5 text-sm font-semibold text-[#F5F7F6] border-x border-[#2F3633]">${state.dailyQuotaLimit} Pcs/Hari</span>
+                                                <button type="button" onclick="adjustDailyQuotaLimit(10)" class="px-3.5 py-2.5 text-[#8E9491] hover:text-white hover:bg-[#222725] transition font-bold">+</button>
+                                            </div>
+
+                                            <button type="button" onclick="saveCalendarQuota()"
+                                                class="flex-1 min-w-[140px] py-2.5 px-5 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-sm transition shadow">
+                                                Simpan Kuota
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- RIGHT: UPDATE TAHAPAN PRODUKSI AKTIF -->
+                            <div class="xl:col-span-5">
+                                ${renderActiveStagesColumn()}
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+        }
+
+        // ADMIN SCREEN 3: UPDATE PRODUKSI & VERIFIKASI PELUNASAN (halamanUpdateProduksi.jpg)
+        function renderAdminProduksi() {
+            const invoiceList = [
+                { id: 'ELV-20261123', sub: '24 Pcs • DTF' },
+                { id: 'ELV-20261123', sub: '24 Pcs • DTF' },
+                { id: 'ELV-20261125', sub: '' },
+                { id: 'ELV-20261123', sub: '' },
+                { id: 'ELV-20261120', sub: '' },
+                { id: 'ELV-20261123', sub: '' },
+                { id: 'ELV-20261123', sub: '' },
+                { id: 'ELV-20261123', sub: 'Pelanggan • 24 Pcs • DTF' }
+            ];
+
+            return `
+                <div class="min-h-screen flex flex-col lg:flex-row bg-[#0B0D0C] fade-in">
+                    ${renderAdminSidebar()}
+                    <main class="flex-1 p-5 sm:p-8 max-w-[1160px]">
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+                            <!-- LEFT: INVOICE LIST + SETTLEMENT TRIGGER -->
+                            <div class="xl:col-span-7">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                                    <div>
+                                        <h1 class="font-display font-bold text-2xl text-[#F5F7F6]">Update Produksi &amp; Verifikasi Pelunasan</h1>
+                                        <p class="text-xs text-[#8E9491] mt-1">Admin &gt; Update Produksi</p>
+                                    </div>
+                                    <button onclick="openModal('settle-order', state.orders[0])"
+                                        class="px-3.5 py-2 rounded-xl bg-[#229A65] hover:bg-[#29B373] text-white text-xs font-semibold transition shadow">
+                                        Verifikasi Pelunasan
+                                    </button>
+                                </div>
+
+                                <div class="bg-[#131615] border border-[#242927] rounded-2xl overflow-hidden">
+                                    <div class="px-5 py-3.5 border-b border-[#242927] text-xs font-medium text-[#8E9491] flex justify-between">
+                                        <span>Invoice</span>
+                                        <span>Klik baris untuk verifikasi pelunasan</span>
+                                    </div>
+                                    <div class="divide-y divide-[#1E2321]">
+                                        ${invoiceList.map(item => `
+                                            <div onclick="openModal('settle-order', state.orders[0])"
+                                                class="px-5 py-4 hover:bg-[#191E1C] cursor-pointer transition flex items-center justify-between">
+                                                <div>
+                                                    <p class="text-sm font-semibold text-[#F5F7F6]">${item.id}</p>
+                                                    ${item.sub ? `<p class="text-xs text-[#8E9491] mt-0.5">${item.sub}</p>` : ''}
+                                                </div>
+                                                <span class="text-xs text-[#29B373] font-medium">Finishing → Lunas &amp; Selesai</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- RIGHT: UPDATE TAHAPAN PRODUKSI AKTIF -->
+                            <div class="xl:col-span-5">
+                                ${renderActiveStagesColumn()}
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+        }
+
+        // ADMIN SCREEN 4: KELOLA PORTOFOLIO & KATALOG HARGA (halamanKelolaKategori.jpg)
+        function renderAdminPortofolio() {
+            const m30 = state.pricing.materials[0];
+            const m24 = state.pricing.materials[1];
+            const pDtf = state.pricing.prints[0];
+            const pPls = state.pricing.prints[1];
+
+            return `
+                <div class="min-h-screen flex flex-col lg:flex-row bg-[#0B0D0C] fade-in">
+                    ${renderAdminSidebar()}
+                    <main class="flex-1 p-5 sm:p-8 max-w-[1180px]">
+                        <div class="mb-5">
+                            <h1 class="font-display font-bold text-2xl text-[#F5F7F6]">Kelola Portofolio &amp; Katalog Harga</h1>
+                            <p class="text-xs text-[#8E9491] mt-1">Admin &gt; Portofolio &amp; Harga</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+                            <!-- LEFT: KELOLA GALERI PORTOFOLIO -->
+                            <div class="xl:col-span-8 bg-[#131615] border border-[#242927] rounded-2xl p-5">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                    <h2 class="font-display font-semibold text-lg text-[#F5F7F6]">Kelola Galeri Portofolio</h2>
+                                    <button onclick="openModal('add-portfolio')"
+                                        class="px-4 py-2.5 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition shadow">
+                                        <span>+ Tambah Portofolio</span>
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                    ${state.portfolios.map(item => `
+                                        <div class="bg-[#161A18] border border-[#282E2B] rounded-xl p-3 flex flex-col justify-between">
+                                            <div class="aspect-square rounded-lg overflow-hidden mb-2.5">
+                                                ${renderTshirtMockupSVG(item)}
+                                            </div>
+                                            <p class="text-xs font-medium text-[#E2E6E4] truncate">${item.label}</p>
+                                            <div class="flex items-center justify-between pt-2.5 mt-2 border-t border-[#222725] text-[#8E9491]">
+                                                <button onclick="openViewPortfolioModalById(${item.id})" title="Lihat" class="hover:text-[#F5F7F6] transition">
+                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                </button>
+                                                <div class="flex items-center gap-2.5">
+                                                    <button onclick="showToast('Mode edit cepat untuk ${item.label}')" title="Edit" class="hover:text-[#F5F7F6] transition">
+                                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                                                    </button>
+                                                    <button onclick="deletePortfolio(${item.id})" title="Hapus" class="hover:text-[#C75D5D] transition">
+                                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- RIGHT: PENGATURAN HARGA BAHAN & SABLON -->
+                            <div class="xl:col-span-4">
+                                <h2 class="font-display font-semibold text-lg text-[#F5F7F6] mb-3.5">Pengaturan Harga Bahan &amp; Sablon</h2>
+                                <div class="bg-[#131615] border border-[#242927] rounded-2xl p-5 space-y-4">
+                                    <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#222725]">
+                                        <div>
+                                            <span class="block text-xs text-[#8E9491]">Bahan:</span>
+                                            <span class="text-sm font-medium text-[#F5F7F6]">${m30.name}</span>
+                                        </div>
+                                        <input id="price-combed30s" type="text" value="${formatRupiah(m30.price)}"
+                                            class="w-28 bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs font-semibold text-[#F5F7F6] text-right focus:outline-none" />
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#222725]">
+                                        <div>
+                                            <span class="block text-xs text-[#8E9491]">Bahan:</span>
+                                            <span class="text-sm font-medium text-[#F5F7F6]">${m24.name}</span>
+                                        </div>
+                                        <input id="price-combed24s" type="text" value="${formatRupiah(m24.price)}"
+                                            class="w-28 bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs font-semibold text-[#F5F7F6] text-right focus:outline-none" />
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#222725]">
+                                        <div>
+                                            <span class="block text-xs text-[#8E9491]">Sablon:</span>
+                                            <span class="text-sm font-medium text-[#F5F7F6]">${pDtf.name}</span>
+                                        </div>
+                                        <input id="price-dtf" type="text" value="+${formatRupiah(pDtf.price)}"
+                                            class="w-28 bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs font-semibold text-[#F5F7F6] text-right focus:outline-none" />
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#222725]">
+                                        <div>
+                                            <span class="block text-xs text-[#8E9491]">Sablon:</span>
+                                            <span class="text-sm font-medium text-[#F5F7F6]">${pPls.name}</span>
+                                        </div>
+                                        <input id="price-plastisol" type="text" value="+${formatRupiah(pPls.price)}"
+                                            class="w-28 bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs font-semibold text-[#F5F7F6] text-right focus:outline-none" />
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-3 pb-2">
+                                        <div>
+                                            <span class="block text-xs text-[#8E9491]">Aturan:</span>
+                                            <span class="text-sm font-medium text-[#F5F7F6]">Minimal DP</span>
+                                        </div>
+                                        <input id="price-dp-percent" type="text" value="${state.pricing.dpPercent}%"
+                                            class="w-28 bg-[#181C1A] border border-[#2F3633] focus:border-[#29B373] rounded-lg px-3 py-2 text-xs font-semibold text-[#F5F7F6] text-right focus:outline-none" />
+                                    </div>
+
+                                    <button type="button" onclick="saveAdminPricingSettings()"
+                                        class="w-full py-3 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-sm transition shadow-lg">
+                                        Simpan Perubahan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. MODALS (VERIFIKASI DP, VERIFIKASI PELUNASAN, PORTOFOLIO, LEAD MAGNET)
+        // =========================================================================
+        function renderReceiptThumbnailSVG(amountText) {
+            return `
+                <div class="w-14 h-16 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] p-1.5 flex flex-col justify-between text-[#0F172A] shadow select-none">
+                    <div class="flex items-center justify-between border-b border-slate-300 pb-0.5">
+                        <span class="text-[6px] font-extrabold text-blue-700">BCA</span>
+                        <span class="text-[5px] text-slate-400">m-Transfer</span>
+                    </div>
+                    <div class="space-y-0.5">
+                        <div class="h-1 w-8 bg-slate-300 rounded"></div>
+                        <div class="h-1 w-10 bg-slate-200 rounded"></div>
+                        <div class="text-[6px] font-bold text-emerald-700 pt-0.5">${amountText}</div>
+                    </div>
+                    <div class="h-1 w-6 bg-slate-300 rounded self-end"></div>
+                </div>
+            `;
+        }
+
+        function renderModal() {
+            const root = document.getElementById('modal-root');
+            if (!root) return;
+            if (!state.modal) {
+                root.innerHTML = '';
+                return;
+            }
+
+            if (state.modal.type === 'verify-dp') {
+                const order = state.modal.data || state.orders[0];
+                root.innerHTML = `
+                    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 fade-in" onclick="if(event.target===this) closeModal()">
+                        <div class="w-full max-w-[390px] bg-[#161A18] border border-[#38403D] rounded-2xl p-6 shadow-2xl space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-semibold text-xl text-[#F5F7F6]">Verifikasi Pembayaran DP</h3>
+                                <button onclick="closeModal()" class="text-[#8E9491] hover:text-white p-1">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-[#A3A9A6] mb-1.5">Nominal DP Diterima</label>
+                                <input id="modal-dp-amount" type="text" value="${formatRupiah(order.dp)}"
+                                    class="w-full bg-[#1C201E] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#F5F7F6] focus:outline-none" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-[#A3A9A6] mb-1.5">Metode Pembayaran</label>
+                                <select class="studio-select w-full bg-[#1C201E] border border-[#2F3633] rounded-xl px-3.5 py-2.5 text-sm text-[#F5F7F6] focus:outline-none">
+                                    <option>Transfer Bank</option>
+                                    <option>DANA</option>
+                                    <option>Tunai</option>
+                                </select>
+                            </div>
+
+                            <div class="pt-1">
+                                <p class="text-xs text-[#A3A9A6] mb-2">Bukti Transfer</p>
+                                ${renderReceiptThumbnailSVG(formatRupiah(order.dp))}
+                            </div>
+
+                            <button type="button" onclick="confirmVerifyDP('${order.id}')"
+                                class="w-full py-3 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-sm transition shadow-lg mt-2">
+                                Konfirmasi &amp; Kunci Kuota Kalender
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.modal.type === 'settle-order') {
+                const order = state.modal.data || state.orders[0];
+                const sisa = Math.max(0, order.total - order.dp);
+                root.innerHTML = `
+                    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 fade-in" onclick="if(event.target===this) closeModal()">
+                        <div class="w-full max-w-[400px] bg-[#161A18] border border-[#38403D] rounded-2xl p-6 shadow-2xl space-y-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-display font-semibold text-xl text-[#F5F7F6] leading-snug">Verifikasi Pelunasan &amp;<br>Selesaikan Pesanan</h3>
+                                <button onclick="closeModal()" class="text-[#8E9491] hover:text-white p-1">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+
+                            <p class="text-xs text-[#A3A9A6]">
+                                Invoice: <strong class="text-[#F5F7F6]">${order.id}</strong> • ${order.customer} (${order.qty} Pcs DTF)
+                            </p>
+
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex-1 text-center py-1.5 px-3 rounded-full bg-[#242927] text-xs font-medium text-[#D1D5DB]">Finishing</span>
+                                <svg class="w-4 h-4 text-[#29B373] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                <span class="flex-1 text-center py-1.5 px-3 rounded-full bg-[#1C6B46] text-xs font-semibold text-white">Lunas &amp; Selesai</span>
+                            </div>
+
+                            <div class="bg-[#1C201E] border border-[#2A302D] rounded-xl p-3 space-y-1.5 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-[#8E9491]">Total Biaya</span>
+                                    <span class="font-semibold text-[#F5F7F6]">${formatRupiah(order.total)}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-[#8E9491]">DP Terbayar (${state.pricing.dpPercent}%)</span>
+                                    <span class="font-semibold text-[#F5F7F6]">${formatRupiah(order.dp)}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-[#A3A9A6] mb-1.5">Sisa Pelunasan Diterima</label>
+                                <input type="text" value="${formatRupiah(sisa)}"
+                                    class="w-full bg-[#1C201E] border border-[#2F3633] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#F5F7F6] focus:outline-none" />
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3">
+                                <label class="text-xs text-[#A3A9A6] shrink-0">Metode Pelunasan</label>
+                                <select class="studio-select flex-1 bg-[#1C201E] border border-[#2F3633] rounded-xl px-3 py-2 text-xs text-[#F5F7F6] focus:outline-none">
+                                    <option>Transfer Bank</option>
+                                    <option>DANA</option>
+                                    <option>Tunai</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-[#A3A9A6] mb-2">Bukti Pelunasan</p>
+                                ${renderReceiptThumbnailSVG(formatRupiah(sisa))}
+                            </div>
+
+                            <button type="button" onclick="confirmOrderSettlement('${order.id}')"
+                                class="w-full py-3 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold text-sm transition shadow-lg">
+                                Konfirmasi Pelunasan &amp; Selesai
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.modal.type === 'add-portfolio') {
+                root.innerHTML = `
+                    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 fade-in" onclick="if(event.target===this) closeModal()">
+                        <div class="w-full max-w-[400px] bg-[#161A18] border border-[#38403D] rounded-2xl p-6 shadow-2xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-semibold text-lg text-[#F5F7F6]">Tambah Item Portofolio</h3>
+                                <button onclick="closeModal()" class="text-[#8E9491] hover:text-white p-1">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+                            <form onsubmit="submitNewPortfolio(event)" class="space-y-3.5 text-sm">
+                                <div>
+                                    <label class="block text-xs text-[#A3A9A6] mb-1">Judul / Kategori Proyek</label>
+                                    <input id="new-port-title" type="text" required placeholder="Contoh: Kaos Gathering Kantor"
+                                        class="w-full bg-[#1C201E] border border-[#2F3633] rounded-xl px-3.5 py-2.5 text-[#F5F7F6] focus:outline-none" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[#A3A9A6] mb-1">Jenis Sablon</label>
+                                    <select id="new-port-tech" class="studio-select w-full bg-[#1C201E] border border-[#2F3633] rounded-xl px-3.5 py-2.5 text-[#F5F7F6] focus:outline-none">
+                                        <option value="DTF">DTF</option>
+                                        <option value="Plastisol">Plastisol</option>
+                                        <option value="DTF Print">DTF Print</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-[#A3A9A6] mb-1">Warna Kaos</label>
+                                        <select id="new-port-color" class="studio-select w-full bg-[#1C201E] border border-[#2F3633] rounded-xl px-3 py-2 text-xs text-[#F5F7F6] focus:outline-none">
+                                            <option value="#121413">Hitam Studio</option>
+                                            <option value="#1E3F2E">Hijau Botol</option>
+                                            <option value="#19294B">Biru Navy</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-[#A3A9A6] mb-1">Gaya Desain</label>
+                                        <select id="new-port-art" class="studio-select w-full bg-[#1C201E] border border-[#2F3633] rounded-xl px-3 py-2 text-xs text-[#F5F7F6] focus:outline-none">
+                                            <option value="elvorn-wordmark">Tipografi Minimal</option>
+                                            <option value="custom-tropical">Ilustrasi Full</option>
+                                            <option value="wave-graphic">Wave Streetwear</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#F5F7F6] hover:bg-white text-[#0B0D0C] font-semibold mt-2 transition">
+                                    Simpan ke Galeri
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            } else if (state.modal.type === 'view-portfolio') {
+                const item = state.modal.data;
+                root.innerHTML = `
+                    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 fade-in" onclick="if(event.target===this) closeModal()">
+                        <div class="w-full max-w-[360px] bg-[#161A18] border border-[#38403D] rounded-2xl p-5 shadow-2xl space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-semibold text-base text-[#F5F7F6]">${item.label}</h3>
+                                <button onclick="closeModal()" class="text-[#8E9491] hover:text-white">✕</button>
+                            </div>
+                            <div class="aspect-square rounded-xl overflow-hidden">
+                                ${renderTshirtMockupSVG(item)}
+                            </div>
+                            <button onclick="closeModal(); navigateCustomer('booking')" class="w-full py-2.5 rounded-xl bg-[#229A65] hover:bg-[#29B373] text-white text-xs font-semibold transition">
+                                Pesan Model Serupa Sekarang
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.modal.type === 'lead-magnet') {
+                root.innerHTML = `
+                    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 fade-in" onclick="if(event.target===this) closeModal()">
+                        <div class="w-full max-w-[420px] bg-[#161A18] border border-[#38403D] rounded-2xl p-6 shadow-2xl space-y-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-[#229A65]/20 text-[#29B373] border border-[#29B373]/30 mb-1.5">
+                                        LEAD MAGNET • GRATIS
+                                    </span>
+                                    <h3 class="font-display font-semibold text-lg text-[#F5F7F6] leading-snug">
+                                        FREE Konsultasi Desain &amp; Mockup Digital
+                                    </h3>
+                                </div>
+                                <button onclick="closeModal()" class="text-[#8E9491] hover:text-white p-1">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+
+                            <form onsubmit="submitLeadMagnetForm(event)" class="space-y-3.5 text-sm">
+                                <div>
+                                    <label class="block text-xs text-[#A3A9A6] mb-1">Nama</label>
+                                    <input id="lm-name" type="text" required placeholder="Nama lengkap / komunitas"
+                                        value="${state.isLoggedIn ? state.currentUser.fullName : ''}"
+                                        class="w-full bg-[#1C201E] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-3.5 py-2.5 text-[#F5F7F6] placeholder-[#6B7280] focus:outline-none" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs text-[#A3A9A6] mb-1">No. WhatsApp</label>
+                                    <input id="lm-wa" type="tel" required placeholder="0812-xxxx-xxxx"
+                                        value="${state.isLoggedIn ? state.currentUser.wa : ''}"
+                                        class="w-full bg-[#1C201E] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-3.5 py-2.5 text-[#F5F7F6] placeholder-[#6B7280] focus:outline-none" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs text-[#A3A9A6] mb-1">Jenis Bahan / Sablon</label>
+                                    <select id="lm-spec" class="studio-select w-full bg-[#1C201E] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-3.5 py-2.5 text-[#F5F7F6] focus:outline-none">
+                                        <option value="Cotton Combed 30s + Sablon DTF">Cotton Combed 30s + Sablon DTF</option>
+                                        <option value="Cotton Combed 30s + Sablon Plastisol">Cotton Combed 30s + Sablon Plastisol</option>
+                                        <option value="Cotton Combed 24s + Sablon DTF">Cotton Combed 24s + Sablon DTF</option>
+                                        <option value="Cotton Combed 24s + Sablon Plastisol">Cotton Combed 24s + Sablon Plastisol</option>
+                                        <option value="Butuh Rekomendasi Admin">Belum yakin (Butuh rekomendasi Admin)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs text-[#A3A9A6] mb-1">Catatan Desain</label>
+                                    <textarea id="lm-notes" rows="3" required placeholder="Ceritakan konsep warna kaos, posisi sablon, atau referensi desain..."
+                                        class="w-full bg-[#1C201E] border border-[#2F3633] focus:border-[#29B373] rounded-xl px-3.5 py-2.5 text-[#F5F7F6] placeholder-[#6B7280] focus:outline-none resize-none"></textarea>
+                                </div>
+
+                                <button type="submit"
+                                    class="w-full py-3 px-4 rounded-xl bg-[#229A65] hover:bg-[#29B373] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg mt-1">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                                    </svg>
+                                    <span>Kirim &amp; Konsultasi via WhatsApp</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 8. MAIN RENDER ORCHESTRATOR
+        // =========================================================================
+        function render() {
+            const app = document.getElementById('app');
+            if (!app) return;
+            if (state.role === 'customer') {
+                if (state.customerPage === 'landing') app.innerHTML = renderCustomerLanding();
+                else if (state.customerPage === 'booking') app.innerHTML = renderCustomerBooking();
+                else if (state.customerPage === 'confirmation') app.innerHTML = renderCustomerConfirmation();
+                else if (state.customerPage === 'dashboard') app.innerHTML = renderCustomerDashboard();
+                else if (state.customerPage === 'auth') app.innerHTML = renderCustomerAuth();
+            } else {
+                if (state.adminPage === 'verifikasi') app.innerHTML = renderAdminVerifikasi();
+                else if (state.adminPage === 'kalender') app.innerHTML = renderAdminKalender();
+                else if (state.adminPage === 'produksi') app.innerHTML = renderAdminProduksi();
+                else if (state.adminPage === 'portofolio') app.innerHTML = renderAdminPortofolio();
+            }
+            renderModal();
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateRoleSwitcherUI();
+            render();
+        });
+    </script>
+</body>
+
+</html>
